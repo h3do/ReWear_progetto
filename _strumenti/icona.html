@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#fff}
+#b{position:relative;overflow:hidden;background:#fff}#b img{position:absolute}</style></head><body><div id="b"><img id="i" src="../05_2026-12-09_PWA/rewear/img/brand/rewear-logo.webp"><i id="w" style="position:absolute;top:0;bottom:0;right:0;background:#fff"></i></div>
+<script>
+// icona.html#dimensione|maskable : ritaglia la borsa del logo (zona x 95–615, y 55–575 dell'originale 2000x667)
+const [s,m]=location.hash.slice(1).split('|').map(Number);
+const area=520, x0=102, y0=55, margine=m?0.20:0.08;
+const k=s*(1-2*margine)/area;
+b.style.width=b.style.height=s+'px';
+i.style.width=(2000*k)+'px';i.style.left=(s*margine - x0*k)+'px';i.style.top=(s*margine - y0*k)+'px';
+w.style.left=(s*margine+(598-x0)*k)+"px";
+</script></body></html>

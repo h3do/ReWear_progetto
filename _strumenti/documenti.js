@@ -1,0 +1,292 @@
+// Genera i documenti HTML (poi stampati in PDF) di tutte le scadenze, a partire da modello.js e seed.js.
+const fs = require('fs'), path = require('path');
+const { ENTITA, RELAZIONI, LOGICO, V1_ESCLUSE, V1_REL_ESCLUSE } = require('./modello.js');
+const { tabelle: T } = require('./seed.js');
+const OUT = path.join(__dirname, 'doc_html'); fs.mkdirSync(OUT, { recursive: true });
+const R = '../..'; // radice del progetto vista da _strumenti/doc_html
+const SCH = '../schermate';
+const ER_V1 = `${R}/03_2026-11-27_ER_v1/ReWear_ER_v1.png`, ER_DEF = `${R}/04_2026-12-04_ER_definitivo_e_SQL/ReWear_ER_definitivo.png`;
+const MINI = `${R}/04_2026-12-04_ER_definitivo_e_SQL/mini_ER_di_prova/MiniER_soluzione_diagramma.png`;
+const LINK_APP = 'https://h3do.github.io/rewear/', LINK_REPO = 'https://github.com/h3do/rewear';
+const INTEST = 'Classe 5G · Informatica · prof.ssa Buccino · a.s. 2026/27';
+
+const CSS = `
+@page{size:A4;margin:16mm 15mm 16mm}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;color:#1D1D24;font-size:10.5pt;line-height:1.45;margin:0}
+h1{font-size:22pt;color:#5B21B6;letter-spacing:2px;text-transform:uppercase;margin:0 0 4px}
+h2{font-size:13pt;color:#5B21B6;letter-spacing:1.3px;text-transform:uppercase;margin:20px 0 8px;border-bottom:2px solid #8B5CF6;padding-bottom:3px;break-after:avoid}
+h3{font-size:11pt;color:#5B21B6;letter-spacing:1px;text-transform:uppercase;margin:14px 0 6px;break-after:avoid}
+p{margin:0 0 8px}
+.sub{color:#6B6A75;margin-bottom:14px}
+.testata{display:flex;align-items:center;gap:12px;border-bottom:3px solid #5B21B6;padding-bottom:10px;margin-bottom:16px}
+.testata svg{width:46px;height:46px}
+.testata .m{font-weight:800;letter-spacing:4px;color:#5B21B6;font-size:18pt}
+.testata .i{margin-left:auto;text-align:right;font-size:9pt;color:#6B6A75}
+table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:9.3pt;break-inside:auto}
+th{background:#5B21B6;color:#F5F4F8;text-align:left;padding:5px 7px;font-weight:600;letter-spacing:.5px}
+td{padding:4px 7px;border-bottom:1px solid #E6E5EB;vertical-align:top}
+tr{break-inside:avoid}
+tr:nth-child(even) td{background:#FAF9FC}
+.ent{break-inside:avoid;margin-bottom:10px}
+.ent h3{margin:10px 0 2px}
+.ent .d{font-size:9.3pt;color:#6B6A75;margin-bottom:3px}
+.box{background:#F5F4F8;border-left:4px solid #8B5CF6;padding:8px 12px;margin:10px 0;border-radius:0 8px 8px 0;break-inside:avoid}
+.box.v{border-color:#5B21B6;background:#F2ECFD}
+.pk{font-weight:700;text-decoration:underline}
+.fk{font-style:italic}
+.tag{display:inline-block;background:#F2ECFD;color:#5B21B6;border-radius:6px;padding:1px 7px;font-size:8.5pt;font-weight:700}
+img.er{width:100%;border:1px solid #E6E5EB;border-radius:6px}
+.shot{break-inside:avoid;margin:10px 0 14px}
+.shot img{width:100%;border:1px solid #E6E5EB;border-radius:6px}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tre{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cap{font-size:9pt;color:#6B6A75;margin-top:3px}
+code,pre{font-family:Consolas,monospace;font-size:8.8pt}
+pre{background:#1D1D24;color:#F5F4F8;padding:10px 12px;border-radius:8px;white-space:pre-wrap;break-inside:avoid}
+.pag{break-before:page}
+.cop{height:250mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#5B21B6;color:#F5F4F8;border-radius:14px;margin-bottom:0}
+.cop h1{color:#F5F4F8;font-size:40pt;letter-spacing:10px}
+.cop .s{font-size:13pt;color:#E9DDFB;margin:6px 0 30px}
+.cop .d{font-size:11pt;color:#E9DDFB}
+ol li,ul li{margin-bottom:3px}
+.t{white-space:nowrap;font-weight:700;color:#8B5CF6}
+.firma{margin-top:30px;color:#6B6A75;font-size:9pt}
+`;
+const LOGO_SRC = `${R}/05_2026-12-09_PWA/rewear/img/brand/rewear-logo.webp`;
+const LOGO = `<img src="${LOGO_SRC}" alt="ReWear" style="height:50px">`;
+const pagina = (titolo, sottotitolo, corpo, cop = '') => `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${titolo}</title><style>${CSS}</style></head><body>
+${cop}<div class="testata">${LOGO}<span class="i">${INTEST}<br>Progetto individuale – Tema D: vendita dell'usato</span></div>
+<h1>${titolo}</h1><div class="sub">${sottotitolo}</div>${corpo}</body></html>`;
+const scrivi = (nome, html) => fs.writeFileSync(path.join(OUT, nome + '.html'), html);
+
+/* ---------- blocchi riusabili ---------- */
+const chiaveTxt = k => k === 'PK' ? '<span class="tag">PK</span>' : k === 'PK parziale' ? '<span class="tag">PK parziale</span>' : k === 'derivato' ? '<span class="tag" style="background:#FFF2D2;color:#8A5A00">derivato</span>' : '';
+const tabEntita = (escl = []) => ENTITA.filter(e => !escl.includes(e.nome)).map(e => `<div class="ent"><h3>${e.nome}</h3><div class="d">${e.desc}</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+${e.attr.map(a => `<tr><td>${a[2] === 'PK' || a[2] === 'PK parziale' ? `<span class="pk">${a[0]}</span>` : a[0]}</td><td>${a[1]}</td><td>${chiaveTxt(a[2])}</td><td>${a[2] === 'derivato' ? 'calcolato' : a[3] ? 'sì' : 'no (0,1)'}</td><td>${a[4]}</td></tr>`).join('')}</table></div>`).join('');
+const tabRelazioni = (escl = [], conLettura = true) => `<table><tr><th>Relazione</th><th>Entità e cardinalità</th><th>Tipo</th><th>Attributi</th>${conLettura ? '<th style="width:42%">Come si legge (nei due sensi)</th>' : ''}</tr>
+${RELAZIONI.filter(r => !escl.includes(r[0])).map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]} <b>${r[2]}</b><br>${r[3]} <b>${r[4]}</b></td><td>${r[5]}</td><td>${r[6] || '—'}</td>${conLettura ? `<td>→ ${r[7]}<br>← ${r[8]}</td>` : ''}</tr>`).join('')}</table>`;
+const schemaLogico = () => `<table><tr><th style="width:20%">Tabella</th><th>Colonne (<span class="pk">PK</span>, <span class="fk">FK*</span>)</th><th style="width:34%">Note</th></tr>
+${LOGICO.map(([t, c, n]) => `<tr><td><b>${t}</b></td><td>${c.split(', ').map(x => { const pk = /^_.*_$/.test(x); x = x.replace(/_/g, ''); const fk = x.endsWith('*'); return `<span class="${pk ? 'pk' : ''} ${fk ? 'fk' : ''}">${x}</span>`; }).join(', ')}</td><td>${n}</td></tr>`).join('')}</table>`;
+const legendaCard = `<div class="box v"><b>Come leggere una cardinalità (min,max).</b> Si legge partendo dall'entità vicino a cui è scritta: «quante volte, al minimo e al massimo, un'istanza di questa entità partecipa alla relazione». <br>Esempio PUBBLICA: accanto a VENDITORE c'è <b>(1,N)</b> → <i>un venditore pubblica da 1 a N articoli</i>; accanto ad ARTICOLO c'è <b>(1,1)</b> → <i>ogni articolo è pubblicato da esattamente un venditore</i>. Mettendo insieme i due massimi (N e 1) si ottiene una relazione <b>1:N</b>. Minimo 0 = partecipazione facoltativa, minimo 1 = obbligatoria.</div>`;
+const scelte = `<ul>
+<li><b>Generalizzazione UTENTE → VENDITORE, ACQUIRENTE (totale, sovrapposta).</b> Totale: ogni utente è almeno uno dei due. Sovrapposta: la stessa persona può comprare e vendere (nei dati di prova giulia.m è entrambe). Gli attributi comuni stanno nel padre, quelli specifici nelle figlie (Bio e NumeroVendite nel venditore, IndirizzoSpedizione nell'acquirente).</li>
+<li><b>Entità debole FOTO_ARTICOLO.</b> «Foto numero 2» non identifica nulla da sola: serve sapere di quale articolo. La chiave è IdArticolo (presa da ARTICOLO tramite la relazione identificante HA_FOTO) + NumFoto (chiave parziale). Se si cancella l'articolo, spariscono anche le sue foto.</li>
+<li><b>N:M scelte: PREFERITO, HA_COLORE, SEGUE, PARTECIPA.</b> Per la seconda N:M ho preferito HA_COLORE ad Articolo–Categoria e Articolo–Taglia perché nel mio catalogo, come nei marketplace reali, un articolo usato è un pezzo unico: sta in <i>una</i> categoria (APPARTIENE è N:1) e ha <i>una</i> taglia (HA_TAGLIA è N:1). I colori invece sono davvero più di uno (una giacca blu e bianca), quindi la N:M è naturale.</li>
+<li><b>OFFERTA è un'entità e non una relazione</b> tra ACQUIRENTE e ARTICOLO: lo stesso acquirente può fare più offerte sullo stesso articolo (dopo un rifiuto ne fa una nuova), ognuna con stato e data propri. Una relazione permetterebbe una sola coppia acquirente-articolo.</li>
+<li><b>INCLUDE è 1:N e non N:M</b>: un articolo usato si vende una volta sola, quindi appartiene al massimo a un ordine (0,1).</li>
+<li><b>RECENSIONE è legata all'ORDINE</b> e non direttamente al venditore: così si può recensire solo chi ha comprato davvero, una volta per ordine (cardinalità (0,1)).</li>
+<li><b>ValutazioneMedia è un attributo derivato</b>: non viene salvato perché si calcola dalle recensioni (media dei voti). Salvarlo creerebbe dati che possono diventare incoerenti.</li>
+<li><b>Relazioni ricorsive</b>: SEGUE (un utente segue altri utenti) e SOTTOCATEGORIA (Uomo › Abbigliamento › Jeans), con i <i>ruoli</i> indicati sui due rami.</li></ul>`;
+
+/* ===== 01 – 20/11: descrizione del tema ed entità candidate ===== */
+scrivi('01_descrizione', pagina('Descrizione del tema', 'Consegna del 20/11 · tema scelto: <b>D – Vendita dell\'usato</b> (tipo marketplace di abbigliamento)', `
+<h2>L'idea</h2>
+<p><b>ReWear</b> è un marketplace dove le persone vendono e comprano vestiti e accessori usati: dare una seconda vita a un capo invece di buttarlo (lo slogan è «Compra · Vendi · Ricicla la moda»). Chi vende pubblica un annuncio con alcune foto, sceglie categoria, taglia, marca, colori e condizioni e indica un prezzo. Chi compra cerca nel catalogo con i filtri, salva gli articoli nei preferiti, scrive al venditore, propone un prezzo più basso (offerta) oppure compra subito.</p>
+<p>Quando un articolo viene comprato nasce un <b>ordine</b>, con un <b>pagamento</b> (nell'app è simulato), una <b>spedizione</b> tracciata (punto di ritiro o domicilio) e, dopo la consegna, una <b>recensione</b> del venditore. Chi compra paga anche una piccola <i>protezione acquisti</i>. Gli utenti possono seguirsi a vicenda e chattare.</p>
+<h2>Cosa deve gestire il database</h2>
+<ul><li>gli <b>utenti</b>, che possono essere venditori, acquirenti o entrambi;</li>
+<li>gli <b>articoli</b> con le loro <b>foto</b>, la <b>categoria</b> (organizzata ad albero), la <b>taglia</b>, la <b>marca</b> e i <b>colori</b>;</li>
+<li>i <b>preferiti</b> e i <b>follower</b>;</li><li>le <b>offerte</b> e il loro stato (in attesa, accettata, rifiutata);</li>
+<li>gli <b>ordini</b> con <b>pagamento</b>, <b>spedizione</b> e <b>recensione</b>;</li><li>le <b>conversazioni</b> e i <b>messaggi</b>.</li></ul>
+<h2>Entità candidate</h2>
+<table><tr><th>Entità</th><th>Perché serve</th></tr>
+${[['UTENTE', 'chi usa l\'app; dati comuni a tutti'], ['VENDITORE / ACQUIRENTE', 'i due ruoli dell\'utente (generalizzazione)'], ['ARTICOLO', 'il capo messo in vendita'], ['FOTO_ARTICOLO', 'le foto di un articolo (entità debole)'], ['CATEGORIA', 'catalogo ad albero su 3 livelli (Donna › Abbigliamento › Abiti)'], ['TAGLIA', 'filtro per taglia (S, M, 42, W32…)'], ['MARCA', 'filtro per marca'], ['COLORE', 'filtro per colore'], ['OFFERTA', 'proposta di prezzo dell\'acquirente'], ['ORDINE', 'acquisto concluso'], ['PAGAMENTO', 'come e quanto è stato pagato'], ['SPEDIZIONE', 'modalità, corriere, tracking'], ['RECENSIONE', 'voto e commento dopo la consegna'], ['CONVERSAZIONE / MESSAGGIO', 'chat tra acquirente e venditore']].map(r => `<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</table>
+<div class="box v">Requisiti della traccia già soddisfatti dalle entità candidate: <b>più di 10 entità</b>, almeno <b>2 relazioni N:M</b> (preferiti, colori, follower), <b>1 generalizzazione</b> (utente → venditore/acquirente) e <b>1 entità debole</b> (foto dell'articolo).</div>`));
+
+/* ===== 02 – 25/11: tabelle entità e attributi ===== */
+scrivi('02_entita_attributi', pagina('Entità e attributi', 'Consegna del 25/11 · per ogni attributo: tipo, chiave, obbligatorietà e vincoli', `
+<div class="box v"><b>Legenda.</b> <span class="pk">sottolineato</span> = chiave primaria · <span class="tag">PK parziale</span> = chiave parziale dell'entità debole · <i>no (0,1)</i> = attributo opzionale · <span class="tag" style="background:#FFF2D2;color:#8A5A00">derivato</span> = calcolato, non memorizzato. I tipi sono quelli che userò nel database MySQL.</div>
+${tabEntita()}
+<h3>Attributi delle relazioni</h3>
+<table><tr><th>Relazione</th><th>Attributo</th><th>Tipo</th><th>Obbligatorio</th><th>Note</th></tr>
+<tr><td>SEGUE</td><td>DataInizio</td><td>DATE</td><td>sì</td><td>quando l'utente ha iniziato a seguire</td></tr>
+<tr><td>PREFERITO</td><td>DataAggiunta</td><td>DATE</td><td>sì</td><td>serve per ordinare i preferiti dal più recente</td></tr></table>
+<div class="box"><b>Chiavi delle figlie e dell'entità debole.</b> VENDITORE e ACQUIRENTE non hanno una chiave propria: ereditano <b>IdUtente</b> da UTENTE. FOTO_ARTICOLO è identificata da <b>IdArticolo + NumFoto</b>.</div>`));
+
+/* ===== 03 – 27/11: E/R versione 1 ===== */
+scrivi('03_er_v1', pagina('E/R – versione 1', 'Consegna del 27/11 · prima versione del diagramma (14 entità). File modificabile: ReWear_ER_v1.drawio', `
+<img class="er" src="${ER_V1}">
+<h2>Relazioni e cardinalità</h2>${legendaCard}${tabRelazioni(V1_REL_ESCLUSE)}
+<h2>Scelte di progettazione</h2>${scelte}
+<div class="box">Nella versione definitiva aggiungerò la <b>chat</b> (CONVERSAZIONE e MESSAGGIO) e il <b>costo della protezione acquisti</b> nell'ordine, e rinominerò FOTO in FOTO_ARTICOLO.</div>`));
+
+/* ===== 04 – 04/12: E/R definitivo + schema logico ===== */
+scrivi('04_er_definitivo_logico', pagina('E/R definitivo e schema logico', 'Consegna del 04/12 · 16 entità, 19 relazioni · file: ReWear_ER_definitivo.drawio, rewear.sql', `
+<img class="er" src="${ER_DEF}">
+<h2>Cosa è cambiato dalla versione 1</h2>
+<ul><li>Aggiunte <b>CONVERSAZIONE</b> e <b>MESSAGGIO</b> con le relazioni <b>PARTECIPA</b> (N:M, ogni chat ha esattamente <b>(2,2)</b> partecipanti), <b>CONTIENE</b> e <b>INVIA</b>: servono alla chat tra acquirente e venditore.</li>
+<li>Aggiunto <b>CostoProtezione</b> in ORDINE: il totale pagato si spiega come prezzo + protezione + spedizione.</li>
+<li>FOTO rinominata <b>FOTO_ARTICOLO</b> per rendere chiaro che è un'entità debole che dipende da ARTICOLO.</li></ul>
+<h2>Riepilogo dei requisiti</h2>
+<table><tr><th>Richiesto dalla traccia</th><th>Nel mio E/R</th></tr>
+<tr><td>almeno 10 entità</td><td><b>16</b> entità (UTENTE, VENDITORE, ACQUIRENTE, ARTICOLO, FOTO_ARTICOLO, CATEGORIA, TAGLIA, MARCA, COLORE, OFFERTA, ORDINE, PAGAMENTO, SPEDIZIONE, RECENSIONE, CONVERSAZIONE, MESSAGGIO)</td></tr>
+<tr><td>almeno 2 relazioni N:M</td><td><b>4</b>: PREFERITO, HA_COLORE, SEGUE, PARTECIPA</td></tr>
+<tr><td>1 generalizzazione</td><td>UTENTE → VENDITORE, ACQUIRENTE <b>(t,s)</b></td></tr>
+<tr><td>1 entità debole</td><td><b>FOTO_ARTICOLO</b> (relazione identificante HA_FOTO)</td></tr>
+<tr><td>extra</td><td>2 relazioni ricorsive, 1 attributo derivato, attributi opzionali e attributi sulle relazioni</td></tr></table>
+<h2>Relazioni e cardinalità (lettura nei due sensi)</h2>${legendaCard}${tabRelazioni()}
+<h2>Scelte di progettazione</h2>${scelte}
+<h2 class="pag">Schema logico</h2>
+<p>Regole di traduzione usate: ogni entità diventa una tabella; nelle relazioni <b>1:N</b> la chiave del lato "1" va come chiave esterna nel lato "N"; nelle <b>1:1</b> la chiave esterna va nel lato con partecipazione obbligatoria (1,1) ed è <b>UNIQUE</b>; ogni <b>N:M</b> diventa una <b>tabella ponte</b> con chiave composta; la <b>generalizzazione</b> è tradotta con una tabella per il padre e una per ogni figlia (la chiave delle figlie è anche chiave esterna verso UTENTE: vanno bene per una gerarchia sovrapposta); l'<b>entità debole</b> ha come chiave la chiave dell'entità forte più la chiave parziale.</p>
+${schemaLogico()}
+<div class="box"><b>Vincoli che il DBMS non può esprimere da solo</b> (li garantisce l'applicazione): ogni conversazione ha esattamente 2 partecipanti; un'offerta deve essere minore del prezzo; Totale = prezzo + CostoProtezione + costo spedizione; un articolo diventa «venduto» quando gli viene assegnato un ordine.</div>
+<h2>SQL</h2><p>Il file <b>rewear.sql</b> crea il database (MySQL 8 / MariaDB), tutte le tabelle con chiavi e vincoli CHECK/UNIQUE e inserisce <b>gli stessi dati di esempio della demo</b> (${T.utenti.length} utenti, ${T.articoli.length} articoli, ${T.foto_articolo.length} foto, ${T.ordini.length} ordini…). In fondo ci sono 10 interrogazioni di esempio, per esempio:</p>
+<pre>-- Valutazione media (attributo DERIVATO) di ogni venditore
+SELECT U.Username, ROUND(AVG(R.Voto), 1) AS ValutazioneMedia
+FROM RECENSIONE R
+JOIN ORDINE O   ON O.IdOrdine = R.IdOrdine
+JOIN ARTICOLO A ON A.IdOrdine = O.IdOrdine
+JOIN UTENTE U   ON U.IdUtente = A.IdVenditore
+GROUP BY U.IdUtente, U.Username;</pre>
+<h2>Come modificare il diagramma (3 passaggi)</h2>
+<ol><li><b>Apri il file:</b> vai su <b>app.diagrams.net</b> → «Apri un diagramma esistente» (o menu File › Apri da › Dispositivo) e scegli <code>ReWear_ER_definitivo.drawio</code>.</li>
+<li><b>Cambia una cardinalità:</b> fai doppio clic sulla linea (per esempio quella tra VENDITORE e PUBBLICA), cancella «(1,N)» e scrivi il nuovo valore. Per spostare un'entità trascinala: le linee la seguono. Per rinominare fai doppio clic sul testo.</li>
+<li><b>Salva una copia:</b> File › Salva con nome (o «Esporta come › PNG/PDF» per l'immagine) e dai un nome nuovo, così l'originale resta intatto.</li></ol>`));
+
+/* ===== mini E/R: esercizio e soluzione ===== */
+scrivi('04_minier_esercizio', pagina('Mini-E/R di prova – esercizio', 'Allenamento per il mini-E/R in classe del 04/12 · tempo consigliato: 20 minuti, senza guardare la soluzione', `
+<h2>Testo</h2>
+<p>La scuola organizza un <b>mercatino dei libri usati</b>. Progetta lo schema E/R.</p>
+<ul><li>Di ogni <b>libro</b> si conoscono ISBN, titolo, autore ed editore. Un libro è <b>scolastico</b> (con il numero del volume) oppure di <b>narrativa</b> (con il genere): mai entrambi.</li>
+<li>Della stessa edizione possono esserci più <b>copie</b> in vendita; ogni copia si distingue solo dal suo numero progressivo per quel libro (copia 1, copia 2…). Di una copia interessano condizioni e prezzo.</li>
+<li>Ogni copia è messa in vendita da uno <b>studente</b> (matricola, nome, cognome, classe) e può essere acquistata da un altro studente: in quel caso si registra la data di acquisto.</li>
+<li>Un libro scolastico è adottato in una o più <b>materie</b> (codice, nome); per ogni adozione si indica l'anno di corso.</li></ul>
+<h2>Cosa devi trovare</h2>
+<ol><li>almeno 5 entità con i loro attributi e le chiavi;</li><li>una <b>generalizzazione</b> e la sua copertura;</li><li>un'<b>entità debole</b>;</li><li>una relazione <b>N:M</b> con un attributo;</li><li>tutte le cardinalità (min,max).</li></ol>
+<div class="box">Suggerimento: rileggi il testo cercando i nomi (entità/attributi) e i verbi (relazioni). Per l'entità debole chiediti: «questa cosa si identifica da sola?».</div>
+<h2>Spazio per il disegno</h2><div style="height:110mm;border:2px dashed #E6E5EB;border-radius:10px"></div>`));
+scrivi('04_minier_soluzione', pagina('Mini-E/R di prova – soluzione', 'Da guardare solo dopo aver fatto l\'esercizio · file modificabile: MiniER_soluzione.drawio', `
+<img class="er" src="${MINI}">
+<h2>Spiegazione</h2>
+<ul><li><b>Generalizzazione LIBRO → SCOLASTICO, NARRATIVA (t,e)</b>: totale (ogni libro è di uno dei due tipi) ed esclusiva (mai entrambi).</li>
+<li><b>COPIA è debole</b>: «copia n. 2» non basta, serve l'ISBN del libro. Chiave = ISBN + NumCopia, relazione identificante HA_COPIA: LIBRO (0,N) – COPIA (1,1).</li>
+<li><b>VENDE</b>: STUDENTE (0,N) – COPIA (1,1): ogni copia ha un solo venditore. <b>ACQUISTA</b>: STUDENTE (0,N) – COPIA (0,1) con attributo DataAcquisto: una copia può non essere ancora venduta.</li>
+<li><b>ADOTTATO è la N:M</b>: SCOLASTICO (1,N) – MATERIA (0,N) con attributo AnnoCorso. Collega la <i>figlia</i> SCOLASTICO perché solo i libri scolastici si adottano.</li></ul>
+<h2>Schema logico</h2>
+<table><tr><th>Tabella</th><th>Colonne</th></tr>
+<tr><td>LIBRO</td><td><span class="pk">ISBN</span>, Titolo, Autore, Editore</td></tr>
+<tr><td>SCOLASTICO</td><td><span class="pk fk">ISBN*</span>, Volume</td></tr><tr><td>NARRATIVA</td><td><span class="pk fk">ISBN*</span>, Genere</td></tr>
+<tr><td>COPIA</td><td><span class="pk fk">ISBN*</span>, <span class="pk">NumCopia</span>, Condizioni, Prezzo, <span class="fk">MatricolaVenditore*</span>, <span class="fk">MatricolaAcquirente*</span> (NULL), DataAcquisto (NULL)</td></tr>
+<tr><td>STUDENTE</td><td><span class="pk">Matricola</span>, Nome, Cognome, Classe</td></tr><tr><td>MATERIA</td><td><span class="pk">IdMateria</span>, Nome</td></tr>
+<tr><td>ADOZIONE</td><td><span class="pk fk">ISBN*</span>, <span class="pk fk">IdMateria*</span>, AnnoCorso</td></tr></table>
+<div class="box v"><b>Errori tipici da evitare:</b> dare a COPIA una chiave propria (non sarebbe più debole); mettere DataAcquisto nell'entità STUDENTE; scrivere (1,1) invece di (0,1) sul lato COPIA di ACQUISTA.</div>`));
+
+/* ===== 05 – 09/12: istruzioni pubblicazione ===== */
+scrivi('05_pubblicazione', pagina('Pubblicazione su GitHub Pages', 'Consegna del 09/12 · come mettere online la PWA e ottenere i due link', `
+<div class="box">Ti servono: un account GitHub (gratuito) e la cartella <code>rewear</code> di questo progetto. Il link finale sarà <b>pubblico</b>: chiunque lo abbia può aprire l'app (contiene solo dati inventati). Per usare GitHub Pages gratis, anche il repository deve essere <b>pubblico</b>.</div>
+<h2>Metodo semplice (dal sito, senza installare nulla)</h2>
+<ol><li>Accedi a <b>github.com</b> → in alto a destra <b>+</b> › <b>New repository</b>. Nome: <code>rewear</code>, visibilità <b>Public</b>, NON aggiungere README (c'è già). Premi <b>Create repository</b>.</li>
+<li>Nella pagina del repository vuoto clicca <b>uploading an existing file</b>. Apri la cartella <code>05_2026-12-09_PWA/rewear</code>, seleziona <b>tutto il contenuto</b> (file e cartelle css, data, icons, img, js) e trascinalo nella pagina. Scrivi un messaggio (es. «Prima versione ReWear») e premi <b>Commit changes</b>.</li>
+<li>Vai su <b>Settings</b> › <b>Pages</b>. In «Build and deployment» scegli <b>Deploy from a branch</b>, branch <b>main</b>, cartella <b>/ (root)</b>, poi <b>Save</b>.</li>
+<li>Aspetta 1–2 minuti e ricarica la pagina Settings › Pages: comparirà «Your site is live at <b>https://h3do.github.io/rewear/</b>».</li>
+<li>Controlla: apri il link in una finestra in incognito (senza essere collegato a GitHub), poi dal telefono. In Chrome/Edge comparirà l'icona per <b>installare</b> l'app; su iPhone usa Condividi › «Aggiungi alla schermata Home».</li></ol>
+<h2>Metodo con git (da terminale)</h2>
+<pre>cd percorso/del/progetto/05_2026-12-09_PWA/rewear
+git init
+git add .
+git commit -m "Prima versione ReWear"
+git branch -M main
+git remote add origin https://github.com/h3do/rewear.git
+git push -u origin main</pre>
+<p>Poi attiva Pages come al punto 3.</p>
+<h2>I due link da consegnare</h2>
+<table><tr><th>Cosa</th><th>Link</th></tr><tr><td>App (PWA)</td><td>${LINK_APP}</td></tr><tr><td>Repository (codice, E/R, README)</td><td>${LINK_REPO}</td></tr></table>
+<div class="box v"><b>Se modifichi l'app dopo la pubblicazione</b>: ricarica i file modificati su GitHub e, se hai cambiato file dell'app, rigenera <code>sw.js</code> (comando <code>node _strumenti/crea_sw.js</code>) così i telefoni scaricano la versione nuova. Se un telefono mostra ancora la vecchia versione, chiudi e riapri l'app due volte.</div>`));
+
+/* ===== 06 – 10/12: documento finale ===== */
+const S = (img, cap, w = '') => `<div class="shot"${w ? ` style="${w}"` : ''}><img src="${SCH}/${img}.png"><div class="cap">${cap}</div></div>`;
+const copertina = `<div class="cop"><div style="background:#fff;border-radius:16px;padding:20px 34px;margin-bottom:26px"><img src="${LOGO_SRC}" alt="ReWear" style="height:150px"></div><div class="s">Compra · Vendi · Ricicla la moda</div>
+<div class="d">Progetto individuale: progettare un database<br>Tema D – Vendita dell'usato<br><br>${INTEST}<br><br>App: ${LINK_APP}<br>Repository: ${LINK_REPO}</div></div><div class="pag"></div>`;
+scrivi('06_documento_finale', pagina('Documento di progetto', 'Consegna finale del 10/12 · E/R, entità e attributi, relazioni e cardinalità, schermate dell\'app', `
+<h2>Indice</h2><ol><li>Il progetto</li><li>Diagramma E/R definitivo</li><li>Entità e attributi</li><li>Relazioni e cardinalità</li><li>Scelte di progettazione</li><li>Schema logico e SQL</li><li>L'app ReWear (PWA) e le schermate</li><li>Come è organizzata l'app</li><li>Verifiche eseguite</li></ol>
+<h2>1. Il progetto</h2>
+<p><b>ReWear</b> è un marketplace di abbigliamento usato. Ho progettato il database (schema E/R con 16 entità, schema logico e SQL) e ho realizzato un'<b>app web installabile (PWA)</b> che usa quei dati: si possono cercare articoli con i filtri, salvarli tra i preferiti, pubblicare annunci con foto, fare offerte, comprare con pagamento simulato, seguire la spedizione e lasciare una recensione. L'app funziona su PC e telefono, anche offline dopo la prima apertura.</p>
+<h2 class="pag">2. Diagramma E/R definitivo</h2><img class="er" src="${ER_DEF}">
+<table><tr><th>Requisito</th><th>Soluzione</th></tr><tr><td>≥ 10 entità</td><td>16 entità</td></tr><tr><td>≥ 2 N:M</td><td>PREFERITO, HA_COLORE, SEGUE, PARTECIPA</td></tr><tr><td>1 generalizzazione</td><td>UTENTE → VENDITORE, ACQUIRENTE (t,s)</td></tr><tr><td>1 entità debole</td><td>FOTO_ARTICOLO (IdArticolo + NumFoto)</td></tr></table>
+<h2 class="pag">3. Entità e attributi</h2>${tabEntita()}
+<h2 class="pag">4. Relazioni e cardinalità</h2>${legendaCard}${tabRelazioni()}
+<h2>5. Scelte di progettazione</h2>${scelte}
+<h2 class="pag">6. Schema logico e SQL</h2>${schemaLogico()}
+<p>Lo script <b>rewear.sql</b> crea le tabelle con chiavi primarie, esterne e vincoli e inserisce gli stessi dati usati dall'app.</p>
+<h2 class="pag">7. L'app ReWear e le schermate</h2>
+<p>L'app ha <b>11 pagine con indirizzi diversi</b> e funziona su PC, tablet e telefono. Le schermate sono state catturate dall'app vera, con i dati di prova.</p>
+${S('pc_01_home', '<b>Home</b> (index.html): immagine di apertura con «Vendi subito», articoli consigliati, categorie e brand più popolari. Il cuore con il numero aggiunge ai preferiti. In alto il menu delle categorie (3 livelli) si apre passando con il mouse.')}
+${S('pc_02_catalogo', '<b>Catalogo e filtri</b> (catalogo.html): filtri per categoria e sottocategoria, taglia, prezzo, condizioni, colore e marca; i filtri attivi si tolgono con ✕; l\'indirizzo della pagina conserva i filtri.')}
+${S('pc_03_articolo', '<b>Dettaglio articolo</b> (articolo.html?id=…): foto (FOTO_ARTICOLO), prezzo con protezione, dati da TAGLIA, MARCA, COLORE e CATEGORIA, venditore con valutazione media calcolata, pulsanti Compra / Offerta / Preferiti / Segui.')}
+${S('pc_04_vendi', '<b>Vendi</b> (vendi.html): caricamento di 1–5 foto, campi obbligatori controllati, colori multipli (HA_COLORE).')}
+${S('pc_05_pagamento', '<b>Pagamento</b> (pagamento.html?id=…): modalità di spedizione, indirizzo dell\'acquirente, metodo di pagamento simulato e riepilogo del totale.')}
+${S('pc_06_messaggi', '<b>Messaggi e offerte</b> (messaggi.html?c=…): chat (CONVERSAZIONE, MESSAGGIO) con le offerte tra i due utenti; il venditore può accettare o rifiutare.')}
+${S('pc_07_ordine', '<b>Ordine e spedizione</b> (ordine.html?id=…): stati pagato → spedito → consegnato → recensione, con tracking.')}
+${S('pc_08_profilo', '<b>Profilo</b> (profilo.html?id=…): articoli, recensioni ricevute, follower, acquisti e vendite.')}
+${S('pc_10_accedi', '<b>Iscriviti | Accedi</b> (accedi.html): si sceglie un utente di prova oppure ci si iscrive (nuova riga in UTENTE e in ACQUIRENTE). Le pagine private rimandano qui se non si è collegati.')}
+<h3>Su telefono</h3><div class="tre">${['tel_01_home', 'tel_03_articolo', 'tel_06_messaggi'].map(i => `<div class="shot"><img src="${SCH}/${i}.png"></div>`).join('')}</div>
+<div class="cap">Su telefono il menu diventa una barra in basso con il pulsante «+ Vendi» al centro; i filtri si aprono a schermo intero.</div>
+<h2 class="pag">8. Come è organizzata l'app</h2>
+<ul><li><b>Dati</b>: la cartella <code>data/</code> contiene un file JSON <b>per ogni tabella dello schema logico</b> (utenti.json, venditori.json, articoli.json, foto_articolo.json, articolo_colore.json…), collegati tramite le chiavi esterne, esattamente come nel database.</li>
+<li><b>Salvataggio</b>: al primo avvio i dati vengono copiati nel browser (localStorage); da lì in poi annunci, offerte, ordini e recensioni restano salvati anche dopo aver ricaricato la pagina. Dal profilo si può «azzerare la demo».</li>
+<li><b>Codice</b>: <code>js/db.js</code> (lettura e scrittura delle tabelle, come delle query), <code>js/ui.js</code> (parti comuni), <code>js/pagine.js</code> (le 9 pagine), <code>css/style.css</code> (grafica per PC e telefono).</li>
+<li><b>PWA</b>: <code>manifest.webmanifest</code> (nome, icone, colori: l'app si installa) e <code>sw.js</code> (service worker che salva tutti i file: l'app si apre anche offline).</li>
+<li><b>Accesso</b>: dalla pagina «Iscriviti | Accedi» si sceglie un utente di prova, <b>giulia.m</b> (venditrice, ma compra anche) o <b>marco_99</b> (acquirente), oppure ci si iscrive con un nuovo account: l'iscrizione aggiunge una riga in UTENTE e una in ACQUIRENTE. Le pagine private (vendi, pagamento, messaggi, ordini, preferiti) chiedono di accedere. Non servono password: è una demo.</li><li><b>Catalogo</b>: 7 reparti (Donna, Uomo, Bambini, Casa, Elettronica, Libri e media, Sport) con gruppi e sottocategorie su 3 livelli, tutti nella sola tabella CATEGORIA grazie alla relazione ricorsiva SOTTOCATEGORIA.</li></ul>
+<h2>9. Verifiche eseguite</h2>
+<table><tr><th>Verifica</th><th>Esito</th></tr>
+<tr><td>Ricerca «giacca» + taglia M; categoria Uomo con sottocategorie, prezzo ≤ 20 €, colore blu, ordinamento per prezzo</td><td>risultati corretti</td></tr>
+<tr><td>Pubblicazione di un annuncio con foto (prima con campi vuoti: compaiono gli errori)</td><td>ok</td></tr>
+<tr><td>Preferito + offerta di 15 € (marco_99) → accettazione (giulia.m) → articolo «riservato»</td><td>ok</td></tr>
+<tr><td>Iscrizione di un nuovo utente (errori per campi vuoti, nome utente ed e-mail già usati) → nuove righe in UTENTE e ACQUIRENTE</td><td>ok</td></tr><tr><td>Pagina privata senza accesso (Vendi) → pagina Accedi → ritorno a Vendi dopo l'iscrizione</td><td>ok</td></tr><tr><td>Menu a tendina delle categorie su PC (passaggio del mouse) e su telefono (schermo intero con gruppi apribili)</td><td>ok</td></tr><tr><td>Offerta di 38 € sulle cuffie (marco_99) → accettata (giulia.m) → pagamento: 38,00 + 2,60 protezione + 2,99 spedizione = 43,59 €</td><td>ok</td></tr>
+<tr><td>Spedito (venditrice) → ricevuto (acquirente) → recensione 5★ → ordine completato; media della venditrice ricalcolata (5+4+5)/3 = 4,7</td><td>ok</td></tr>
+<tr><td>Rifiuto di un'offerta → articolo di nuovo disponibile, messaggio automatico</td><td>ok</td></tr>
+<tr><td>Dati salvati dopo il ricaricamento della pagina</td><td>ok</td></tr>
+<tr><td>Apertura offline (server spento) di una scheda articolo con foto</td><td>ok</td></tr>
+<tr><td>Telefono (375 px), tablet verticale (768 px) e orizzontale (1024 px), PC (1440 px): nessuna parte esce dallo schermo</td><td>ok</td></tr>
+<tr><td>Dati di esempio: chiavi primarie, chiavi esterne, UNIQUE, CHECK, totali degli ordini</td><td>tutti superati</td></tr></table>
+<p class="firma">Foto degli articoli: da Pexels (pexels.com), licenza gratuita che permette l'uso anche online; l'elenco completo con i link è in docs/CREDITI_FOTO.md. Anche l'immagine di apertura viene da Pexels. Il logo ReWear è stato realizzato per il progetto.</p>`, copertina));
+
+/* ===== 06 – copione video ===== */
+const passi = [
+  ['0:00–0:20', 'Home su PC', 'Ciao, questo è ReWear, il marketplace dell\'usato che ho progettato per il tema D. Si compra e si vende abbigliamento usato, e sotto c\'è un database che ho progettato con lo schema E/R.'],
+  ['0:20–0:45', 'Telefono: installazione', 'È una PWA: dal telefono apro il link e la installo come un\'app. Funziona anche senza internet dopo il primo caricamento.'],
+  ['0:45–1:20', 'Catalogo', 'Cerco «giacca», poi filtro per taglia M, prezzo massimo 40 euro e colore blu. I filtri attivi si vedono qui e si tolgono con la X. Ogni filtro corrisponde a un\'entità: CATEGORIA, TAGLIA, MARCA, COLORE.'],
+  ['1:20–1:50', 'Dettaglio articolo', 'Apro un articolo: ci sono le foto, che nel database sono un\'entità debole, il prezzo con la protezione acquisti e il venditore con la valutazione media, che è un attributo derivato. Lo salvo nei preferiti con il cuore.'],
+  ['1:50–2:20', 'Vendi', 'Ora pubblico un annuncio: carico una foto, scelgo categoria, taglia, condizioni e colori e metto il prezzo. Ecco l\'annuncio pubblicato.'],
+  ['2:20–2:55', 'Offerta → accetta', 'Come marco_99 faccio un\'offerta più bassa. Dal menu del profilo cambio utente e, come giulia, la accetto dalla chat: l\'articolo diventa riservato.'],
+  ['2:55–3:30', 'Pagamento e ordine', 'Torno marco e compro: scelgo punto di ritiro, il pagamento è simulato. L\'ordine passa da pagato a spedito a consegnato, e alla fine lascio una recensione.'],
+  ['3:30–4:30', 'Diagramma E/R', 'Ecco il diagramma E/R: 16 entità. La generalizzazione di UTENTE in VENDITORE e ACQUIRENTE è totale e sovrapposta. FOTO_ARTICOLO è debole. Le N:M sono preferiti, colori, follower e partecipanti alle chat. Leggo una cardinalità: un venditore pubblica da 1 a N articoli, ogni articolo ha un solo venditore.'],
+  ['4:30–4:50', 'Cartella data/ e chiusura', 'I dati dell\'app sono un file JSON per ogni tabella del mio schema logico, collegati con le chiavi esterne. Grazie!'],
+];
+scrivi('06_copione_video', pagina('Copione del video tutorial', 'Consegna del 10/12 · durata 4–5 minuti · registra lo schermo (Win + Alt + R oppure OBS) e leggi il testo con la tua voce', `
+<div class="box v"><b>Prima di registrare:</b> apri l'app dal link pubblico, dal profilo premi «Azzera la demo», tieni aperto il PNG dell'E/R definitivo, alza lo zoom del browser al 110% e chiudi le notifiche. Parla con calma: ~130 parole al minuto.</div>
+<table><tr><th style="width:12%">Tempo</th><th style="width:20%">Cosa mostri</th><th>Cosa dici</th></tr>${passi.map(p => `<tr><td class="t">${p[0]}</td><td><b>${p[1]}</b></td><td>${p[2]}</td></tr>`).join('')}</table>
+<h2>Schermate di riferimento</h2><div class="tre">${['pc_02_catalogo', 'pc_03_articolo', 'pc_06_messaggi', 'pc_05_pagamento', 'pc_07_ordine', 'tel_01_home'].map(i => `<div class="shot"><img src="${SCH}/${i}.png"></div>`).join('')}</div>
+<div class="box">Esporta in MP4 (1080p). Caricalo su Google Drive o YouTube «non in elenco» e consegna il link.</div>`));
+
+/* ===== 07 – presentazione orale ===== */
+const domande = [
+  ['Perché OFFERTA è un\'entità e non una relazione?', 'Perché lo stesso acquirente può fare più offerte sullo stesso articolo, ognuna con il suo importo, la data e lo stato. Una relazione tra ACQUIRENTE e ARTICOLO ammetterebbe una sola coppia.'],
+  ['Perché FOTO_ARTICOLO è un\'entità debole?', 'Perché il numero della foto da solo non la identifica: «foto 2» di quale articolo? La chiave è IdArticolo più NumFoto, e se cancello l\'articolo cancello anche le foto.'],
+  ['Com\'è la generalizzazione?', 'Totale e sovrapposta: ogni utente è almeno venditore o acquirente, e può essere entrambi. Nel logico ho fatto una tabella per UTENTE e una per ogni figlia, con la stessa chiave.'],
+  ['Perché ValutazioneMedia non è salvata?', 'È un attributo derivato: si calcola come media dei voti delle recensioni. Se la salvassi dovrei aggiornarla ogni volta e potrebbe diventare sbagliata.'],
+  ['Leggimi la cardinalità di INCLUDE.', 'Un ordine include da 1 a N articoli; un articolo è incluso in 0 o 1 ordini, perché un pezzo usato si vende una volta sola. Quindi è 1:N.'],
+  ['Come diventa una N:M nello schema logico?', 'Con una tabella ponte che ha come chiave le due chiavi esterne. Per esempio PREFERITO(IdAcquirente, IdArticolo, DataAggiunta).'],
+  ['Perché la recensione è collegata all\'ordine e non al venditore?', 'Così può recensire solo chi ha comprato davvero, e una sola volta per ordine. Il venditore lo ricavo dagli articoli dell\'ordine.'],
+  ['Come sono organizzati i dati nell\'app?', 'Un file JSON per ogni tabella dello schema logico, collegati con le chiavi esterne. Al primo avvio vanno nel localStorage, così le modifiche restano salvate.'],
+  ['Cosa rende l\'app una PWA?', 'Il manifest con nome e icone, che permette l\'installazione, e il service worker, che salva i file e la fa funzionare offline.'],
+  ['Cosa miglioreresti?', 'Un vero server con il database MySQL e un login, così i dati sarebbero condivisi tra tutti gli utenti invece che salvati nel singolo browser.'],
+];
+scrivi('07_presentazione', pagina('Presentazione orale', '10–11/12 · circa 5 minuti · discorso, ordine della demo e domande con risposte', `
+<h2>Discorso (circa 5 minuti)</h2>
+<table><tr><th style="width:12%">Tempo</th><th>Cosa dici</th></tr>
+<tr><td class="t">0:00</td><td>«Il mio progetto si chiama <b>ReWear</b>: un marketplace dove si compra e si vende abbigliamento usato. Ho scelto il tema D perché è un caso reale con molti dati collegati tra loro: utenti, articoli, offerte, ordini, spedizioni.»</td></tr>
+<tr><td class="t">0:30</td><td>«Il database ha <b>16 entità</b>. Al centro c'è ARTICOLO, collegato a CATEGORIA, TAGLIA, MARCA, COLORE e alle sue foto. Gli utenti sono una <b>generalizzazione</b>: UTENTE si specializza in VENDITORE e ACQUIRENTE, ed è totale e sovrapposta perché si può essere entrambi.»</td></tr>
+<tr><td class="t">1:15</td><td>«FOTO_ARTICOLO è l'<b>entità debole</b>: la identifico con l'articolo più il numero della foto. Ho <b>4 relazioni N:M</b>: preferiti, colori, follower e partecipanti a una chat.»</td></tr>
+<tr><td class="t">1:45</td><td>«Una scelta importante: OFFERTA è un'entità, perché lo stesso acquirente può fare più offerte. Invece la valutazione del venditore è un attributo derivato, calcolato dalle recensioni.»</td></tr>
+<tr><td class="t">2:15</td><td><b>DEMO</b> (vedi sotto, circa 2 minuti e mezzo).</td></tr>
+<tr><td class="t">4:45</td><td>«Ogni pagina usa solo dati del mio E/R: i file della cartella data sono le tabelle del mio schema logico. Grazie, se volete vi mostro qualcosa nel dettaglio.»</td></tr></table>
+<h2>Ordine della demo</h2>
+<ol><li>Home → ricerca «giacca» → filtri taglia M e prezzo massimo.</li><li>Apro la giacca → cuore (preferiti) → «Fai un'offerta» da 20 €.</li><li>Cambio utente in <b>giulia.m</b> → Messaggi → <b>Accetta</b>.</li><li>Torno <b>marco_99</b> → Compra → Paga (simulato).</li><li>Ordine: giulia «Segna come spedito», marco «Ho ricevuto il pacco» → recensione.</li><li>Profilo di giulia: la valutazione media è cambiata.</li><li>Se c'è tempo: mostro il telefono con l'app installata e il PNG dell'E/R.</li></ol>
+<div class="box v"><b>Prima di iniziare:</b> dal profilo premi «Azzera la demo»; tieni aperte in due schede l'app e l'immagine dell'E/R; se la rete della scuola non va, l'app funziona offline se l'hai aperta almeno una volta.</div>
+<h2 class="pag">Domande probabili e risposte semplici</h2>
+<table><tr><th style="width:36%">Domanda</th><th>Risposta</th></tr>${domande.map(d => `<tr><td><b>${d[0]}</b></td><td>${d[1]}</td></tr>`).join('')}</table>`));
+
+console.log('documenti generati in', OUT, fs.readdirSync(OUT).length);

@@ -1,0 +1,84 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Entità e attributi</title><style>
+@page{size:A4;margin:16mm 15mm 16mm}
+*{box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;color:#1D1D24;font-size:10.5pt;line-height:1.45;margin:0}
+h1{font-size:22pt;color:#5B21B6;letter-spacing:2px;text-transform:uppercase;margin:0 0 4px}
+h2{font-size:13pt;color:#5B21B6;letter-spacing:1.3px;text-transform:uppercase;margin:20px 0 8px;border-bottom:2px solid #8B5CF6;padding-bottom:3px;break-after:avoid}
+h3{font-size:11pt;color:#5B21B6;letter-spacing:1px;text-transform:uppercase;margin:14px 0 6px;break-after:avoid}
+p{margin:0 0 8px}
+.sub{color:#6B6A75;margin-bottom:14px}
+.testata{display:flex;align-items:center;gap:12px;border-bottom:3px solid #5B21B6;padding-bottom:10px;margin-bottom:16px}
+.testata svg{width:46px;height:46px}
+.testata .m{font-weight:800;letter-spacing:4px;color:#5B21B6;font-size:18pt}
+.testata .i{margin-left:auto;text-align:right;font-size:9pt;color:#6B6A75}
+table{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:9.3pt;break-inside:auto}
+th{background:#5B21B6;color:#F5F4F8;text-align:left;padding:5px 7px;font-weight:600;letter-spacing:.5px}
+td{padding:4px 7px;border-bottom:1px solid #E6E5EB;vertical-align:top}
+tr{break-inside:avoid}
+tr:nth-child(even) td{background:#FAF9FC}
+.ent{break-inside:avoid;margin-bottom:10px}
+.ent h3{margin:10px 0 2px}
+.ent .d{font-size:9.3pt;color:#6B6A75;margin-bottom:3px}
+.box{background:#F5F4F8;border-left:4px solid #8B5CF6;padding:8px 12px;margin:10px 0;border-radius:0 8px 8px 0;break-inside:avoid}
+.box.v{border-color:#5B21B6;background:#F2ECFD}
+.pk{font-weight:700;text-decoration:underline}
+.fk{font-style:italic}
+.tag{display:inline-block;background:#F2ECFD;color:#5B21B6;border-radius:6px;padding:1px 7px;font-size:8.5pt;font-weight:700}
+img.er{width:100%;border:1px solid #E6E5EB;border-radius:6px}
+.shot{break-inside:avoid;margin:10px 0 14px}
+.shot img{width:100%;border:1px solid #E6E5EB;border-radius:6px}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tre{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.cap{font-size:9pt;color:#6B6A75;margin-top:3px}
+code,pre{font-family:Consolas,monospace;font-size:8.8pt}
+pre{background:#1D1D24;color:#F5F4F8;padding:10px 12px;border-radius:8px;white-space:pre-wrap;break-inside:avoid}
+.pag{break-before:page}
+.cop{height:250mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#5B21B6;color:#F5F4F8;border-radius:14px;margin-bottom:0}
+.cop h1{color:#F5F4F8;font-size:40pt;letter-spacing:10px}
+.cop .s{font-size:13pt;color:#E9DDFB;margin:6px 0 30px}
+.cop .d{font-size:11pt;color:#E9DDFB}
+ol li,ul li{margin-bottom:3px}
+.t{white-space:nowrap;font-weight:700;color:#8B5CF6}
+.firma{margin-top:30px;color:#6B6A75;font-size:9pt}
+</style></head><body>
+<div class="testata"><img src="../../05_2026-12-09_PWA/rewear/img/brand/rewear-logo.webp" alt="ReWear" style="height:50px"><span class="i">Classe 5G · Informatica · prof.ssa Buccino · a.s. 2026/27<br>Progetto individuale – Tema D: vendita dell'usato</span></div>
+<h1>Entità e attributi</h1><div class="sub">Consegna del 25/11 · per ogni attributo: tipo, chiave, obbligatorietà e vincoli</div>
+<div class="box v"><b>Legenda.</b> <span class="pk">sottolineato</span> = chiave primaria · <span class="tag">PK parziale</span> = chiave parziale dell'entità debole · <i>no (0,1)</i> = attributo opzionale · <span class="tag" style="background:#FFF2D2;color:#8A5A00">derivato</span> = calcolato, non memorizzato. I tipi sono quelli che userò nel database MySQL.</div>
+<div class="ent"><h3>UTENTE</h3><div class="d">Persona registrata. Entità padre della generalizzazione.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdUtente</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>intero progressivo</td></tr><tr><td>Username</td><td>VARCHAR(30)</td><td></td><td>sì</td><td>unico, 3–30 caratteri</td></tr><tr><td>Email</td><td>VARCHAR(100)</td><td></td><td>sì</td><td>unica, formato e-mail</td></tr><tr><td>Città</td><td>VARCHAR(50)</td><td></td><td>no (0,1)</td><td>—</td></tr><tr><td>DataIscrizione</td><td>DATE</td><td></td><td>sì</td><td>non futura</td></tr></table></div><div class="ent"><h3>VENDITORE</h3><div class="d">Figlia di UTENTE: chi pubblica articoli. Eredita la chiave IdUtente.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td>Bio</td><td>VARCHAR(300)</td><td></td><td>no (0,1)</td><td>—</td></tr><tr><td>NumeroVendite</td><td>INT</td><td></td><td>sì</td><td>≥ 0, iniziale 0</td></tr><tr><td>ValutazioneMedia</td><td>DECIMAL(2,1)</td><td><span class="tag" style="background:#FFF2D2;color:#8A5A00">derivato</span></td><td>calcolato</td><td>NON memorizzato: media dei voti delle recensioni ricevute</td></tr></table></div><div class="ent"><h3>ACQUIRENTE</h3><div class="d">Figlia di UTENTE: chi compra, fa offerte e salva preferiti. Eredita IdUtente.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td>IndirizzoSpedizione</td><td>VARCHAR(150)</td><td></td><td>sì</td><td>via, CAP, città</td></tr></table></div><div class="ent"><h3>ARTICOLO</h3><div class="d">Capo o accessorio usato messo in vendita.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdArticolo</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>intero progressivo</td></tr><tr><td>Titolo</td><td>VARCHAR(80)</td><td></td><td>sì</td><td>5–80 caratteri</td></tr><tr><td>Descrizione</td><td>VARCHAR(1000)</td><td></td><td>no (0,1)</td><td>—</td></tr><tr><td>Prezzo</td><td>DECIMAL(7,2)</td><td></td><td>sì</td><td>> 0 (€)</td></tr><tr><td>Condizioni</td><td>VARCHAR(25)</td><td></td><td>sì</td><td>nuovo con cartellino / ottime / buone / discrete</td></tr><tr><td>Stato</td><td>VARCHAR(12)</td><td></td><td>sì</td><td>disponibile / riservato / venduto (iniziale: disponibile)</td></tr><tr><td>DataPubblicazione</td><td>DATE</td><td></td><td>sì</td><td>—</td></tr></table></div><div class="ent"><h3>FOTO_ARTICOLO</h3><div class="d">ENTITÀ DEBOLE: una foto esiste solo come foto di un articolo. Chiave = IdArticolo + NumFoto.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">NumFoto</span></td><td>INT</td><td><span class="tag">PK parziale</span></td><td>sì</td><td>1–20; la n. 1 è la copertina</td></tr><tr><td>Url</td><td>VARCHAR(255)</td><td></td><td>sì</td><td>percorso o indirizzo dell'immagine</td></tr></table></div><div class="ent"><h3>CATEGORIA</h3><div class="d">Categoria del catalogo, organizzata ad albero (Uomo › Jeans).</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdCategoria</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>Nome</td><td>VARCHAR(50)</td><td></td><td>sì</td><td>—</td></tr></table></div><div class="ent"><h3>TAGLIA</h3><div class="d">Taglia secondo un sistema di misura.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdTaglia</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>Etichetta</td><td>VARCHAR(10)</td><td></td><td>sì</td><td>es. M, 42, W32</td></tr><tr><td>Sistema</td><td>VARCHAR(2)</td><td></td><td>sì</td><td>IT / EU / US; (Etichetta, Sistema) unica</td></tr></table></div><div class="ent"><h3>MARCA</h3><div class="d">Marchio del capo.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdMarca</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>Nome</td><td>VARCHAR(50)</td><td></td><td>sì</td><td>unico</td></tr></table></div><div class="ent"><h3>COLORE</h3><div class="d">Colore usato nei filtri.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdColore</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>Nome</td><td>VARCHAR(30)</td><td></td><td>sì</td><td>unico</td></tr><tr><td>CodiceHex</td><td>CHAR(7)</td><td></td><td>sì</td><td>formato #RRGGBB</td></tr></table></div><div class="ent"><h3>OFFERTA</h3><div class="d">Proposta di prezzo di un acquirente su un articolo. È un'entità (non una relazione) perché lo stesso acquirente può fare più offerte sullo stesso articolo, ognuna con il suo stato.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdOfferta</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>Importo</td><td>DECIMAL(7,2)</td><td></td><td>sì</td><td>> 0 e minore del prezzo</td></tr><tr><td>DataOra</td><td>DATETIME</td><td></td><td>sì</td><td>—</td></tr><tr><td>Stato</td><td>VARCHAR(10)</td><td></td><td>sì</td><td>in attesa / accettata / rifiutata</td></tr></table></div><div class="ent"><h3>ORDINE</h3><div class="d">Acquisto concluso da un acquirente.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdOrdine</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>DataOra</td><td>DATETIME</td><td></td><td>sì</td><td>—</td></tr><tr><td>Totale</td><td>DECIMAL(8,2)</td><td></td><td>sì</td><td>= prezzo + protezione + spedizione</td></tr><tr><td>CostoProtezione</td><td>DECIMAL(6,2)</td><td></td><td>sì</td><td>0,70 € + 5% del prezzo</td></tr><tr><td>Stato</td><td>VARCHAR(12)</td><td></td><td>sì</td><td>pagato / spedito / consegnato / completato / annullato</td></tr></table></div><div class="ent"><h3>PAGAMENTO</h3><div class="d">Pagamento (simulato) di un ordine.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdPagamento</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>Metodo</td><td>VARCHAR(12)</td><td></td><td>sì</td><td>carta / paypal / portafoglio</td></tr><tr><td>Importo</td><td>DECIMAL(8,2)</td><td></td><td>sì</td><td>= Totale dell'ordine</td></tr><tr><td>DataOra</td><td>DATETIME</td><td></td><td>sì</td><td>—</td></tr></table></div><div class="ent"><h3>SPEDIZIONE</h3><div class="d">Spedizione del pacco di un ordine.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdSpedizione</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>Modalità</td><td>VARCHAR(16)</td><td></td><td>sì</td><td>punto di ritiro / domicilio</td></tr><tr><td>Costo</td><td>DECIMAL(5,2)</td><td></td><td>sì</td><td>≥ 0</td></tr><tr><td>Corriere</td><td>VARCHAR(30)</td><td></td><td>sì</td><td>—</td></tr><tr><td>CodiceTracking</td><td>VARCHAR(40)</td><td></td><td>sì</td><td>unico</td></tr></table></div><div class="ent"><h3>RECENSIONE</h3><div class="d">Giudizio dell'acquirente dopo la consegna.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdRecensione</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>Voto</td><td>INT</td><td></td><td>sì</td><td>da 1 a 5</td></tr><tr><td>Testo</td><td>VARCHAR(500)</td><td></td><td>no (0,1)</td><td>—</td></tr><tr><td>Data</td><td>DATE</td><td></td><td>sì</td><td>—</td></tr></table></div><div class="ent"><h3>CONVERSAZIONE</h3><div class="d">Chat tra due utenti.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdConversazione</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>DataCreazione</td><td>DATETIME</td><td></td><td>sì</td><td>—</td></tr></table></div><div class="ent"><h3>MESSAGGIO</h3><div class="d">Messaggio scritto in una conversazione.</div>
+<table><tr><th style="width:22%">Attributo</th><th style="width:16%">Tipo</th><th style="width:13%">Chiave</th><th style="width:12%">Obbligatorio</th><th>Vincoli / note</th></tr>
+<tr><td><span class="pk">IdMessaggio</span></td><td>INT</td><td><span class="tag">PK</span></td><td>sì</td><td>—</td></tr><tr><td>Testo</td><td>VARCHAR(500)</td><td></td><td>sì</td><td>non vuoto</td></tr><tr><td>DataOra</td><td>DATETIME</td><td></td><td>sì</td><td>—</td></tr><tr><td>Letto</td><td>BOOLEAN</td><td></td><td>sì</td><td>iniziale: falso</td></tr></table></div>
+<h3>Attributi delle relazioni</h3>
+<table><tr><th>Relazione</th><th>Attributo</th><th>Tipo</th><th>Obbligatorio</th><th>Note</th></tr>
+<tr><td>SEGUE</td><td>DataInizio</td><td>DATE</td><td>sì</td><td>quando l'utente ha iniziato a seguire</td></tr>
+<tr><td>PREFERITO</td><td>DataAggiunta</td><td>DATE</td><td>sì</td><td>serve per ordinare i preferiti dal più recente</td></tr></table>
+<div class="box"><b>Chiavi delle figlie e dell'entità debole.</b> VENDITORE e ACQUIRENTE non hanno una chiave propria: ereditano <b>IdUtente</b> da UTENTE. FOTO_ARTICOLO è identificata da <b>IdArticolo + NumFoto</b>.</div></body></html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+html,body{margin:0;background:#e1e4de}
+svg{display:block}
+text{font-family:'Segoe UI',Arial,sans-serif;fill:#2b2f2c}
+.ent{font-weight:700;font-size:16px}.rel{font-weight:700;font-size:14px}.att{font-size:14px}.card{font-size:13px}.leg{font-size:14px}
+#b64{display:none}
+@page{size:1500px 960px;margin:0}
+</style></head><body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" width="1500" height="960"></svg>
+<pre id="b64"></pre>
+<script>
+const V1=location.hash==='#v1';const APP='ReWear';const FOTO=V1?'FOTO':'FOTO_ARTICOLO';
+const S=document.getElementById('s'),NS='http://www.w3.org/2000/svg',C='#2f3a33',BG='#e1e4de';
+const L={};['lines','shapes','text'].forEach(n=>{L[n]=document.createElementNS(NS,'g');S.appendChild(L[n]);});
+function el(t,a,txt,layer='shapes'){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;L[layer].appendChild(e);return e;}
+function line(a,b){el('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:C,'stroke-width':2},null,'lines');}
+/* ---- modello per draw.io ---- */
+const X=[];let nid=2;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function vtx(id,val,x,y,w,h,style){X.push(`<mxCell id="${id}" value="${esc(val)}" style="${style}" vertex="1" parent="1"><mxGeometry x="${Math.round(x)}" y="${Math.round(y)}" width="${Math.round(w)}" height="${Math.round(h)}" as="geometry"/></mxCell>`);}
+function edg(id,val,s,t,style,lx){X.push(`<mxCell id="${id}" value="${esc(val||'')}" style="${style}" edge="1" parent="1" source="${s}" target="${t}"><mxGeometry ${lx!=null?`x="${lx}" `:''}relative="1" as="geometry"/></mxCell>`);}
+const FONT='fontFamily=Segoe UI;fontColor=#2b2f2c;';
+const E={},R={};
+function ent(n,x,y,o={}){const w=Math.max(150,n.length*11+50),h=72;E[n]={x,y,hw:w/2,hh:h/2,type:'e',id:'E_'+n};
+ el('rect',{x:x-w/2,y:y-h/2,width:w,height:h,fill:BG,stroke:C,'stroke-width':2});
+ if(o.weak)el('rect',{x:x-w/2+5,y:y-h/2+5,width:w-10,height:h-10,fill:'none',stroke:C,'stroke-width':1.6});
+ el('text',{x,y:y+6,'text-anchor':'middle',class:'ent'},n,'text');
+ vtx('E_'+n,n,x-w/2,y-h/2,w,h,(o.weak?'shape=ext;double=1;':'')+`rounded=0;whiteSpace=wrap;html=1;fillColor=${BG};strokeColor=${C};strokeWidth=2;fontStyle=1;fontSize=16;`+FONT);}
+function rel(n,x,y,o={}){const w=Math.max(130,n.length*10+50),h=84;R[n]={x,y,hw:w/2,hh:h/2,type:'r',id:'R_'+n};
+ const p=k=>`${x},${y-h/2*k} ${x+w/2*k},${y} ${x},${y+h/2*k} ${x-w/2*k},${y}`;
+ el('polygon',{points:p(1),fill:BG,stroke:C,'stroke-width':2});
+ if(o.ident)el('polygon',{points:p(0.84),fill:'none',stroke:C,'stroke-width':1.6});
+ el('text',{x,y:y+5,'text-anchor':'middle',class:'rel'},n,'text');
+ vtx('R_'+n,n,x-w/2,y-h/2,w,h,`rhombus;whiteSpace=wrap;html=1;fillColor=${BG};strokeColor=${C};strokeWidth=${o.ident?4:2};fontStyle=1;fontSize=14;`+FONT);}
+function anc(O,tx,ty){const dx=tx-O.x,dy=ty-O.y;
+ if(O.type==='e'){const t=Math.min(dx?O.hw/Math.abs(dx):1e9,dy?O.hh/Math.abs(dy):1e9);return[O.x+dx*t,O.y+dy*t];}
+ const t=1/(Math.abs(dx)/O.hw+Math.abs(dy)/O.hh);return[O.x+dx*t,O.y+dy*t];}
+function label(x,y,txt){const w=txt.length*7+8;el('rect',{x:x-w/2,y:y-10,width:w,height:19,fill:BG},null,'text');el('text',{x,y:y+4,'text-anchor':'middle',class:'card'},txt,'text');}
+const pt=(O,p)=>[((p[0]-(O.x-O.hw))/(2*O.hw)).toFixed(3),((p[1]-(O.y-O.hh))/(2*O.hh)).toFixed(3)];
+function link(en,rn,card,o={}){const e=E[en],r=R[rn];
+ const a=o.ep||anc(e,(o.rp||[r.x,r.y])[0],(o.rp||[r.x,r.y])[1]);
+ const b=o.rp||anc(r,a[0],a[1]);line(a,b);
+ const Ln=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/Ln,uy=(b[1]-a[1])/Ln;
+ let p;if(o.atRel){const d=o.cd!=null?o.cd:42;p=[b[0]-ux*d,b[1]-uy*d];}else{const d=o.cd||36;p=[a[0]+ux*d,a[1]+uy*d];}
+ if(card)label(p[0]+(o.ox||0),p[1]+(o.oy||0),card);
+ let st=`endArrow=none;html=1;strokeColor=${C};strokeWidth=2;labelBackgroundColor=${BG};fontSize=12;`+FONT;
+ if(o.ep){const q=pt(e,a);st+=`exitX=${q[0]};exitY=${q[1]};exitDx=0;exitDy=0;`;}
+ if(o.rp){const q=pt(r,b);st+=`entryX=${q[0]};entryY=${q[1]};entryDx=0;entryDy=0;`;}
+ edg('L'+(nid++),card,e.id,r.id,st,o.atRel?0.6:-0.6);}
+function attr(on,name,dx,dy,o={}){const O=E[on]||R[on];const cx=O.x+dx,cy=O.y+dy;let a;
+ if(O.type==='e'&&Math.abs(dx)<O.hw-4&&Math.abs(dy)>O.hh)a=[cx,O.y+Math.sign(dy)*O.hh];
+ else if(O.type==='e'&&Math.abs(dy)<O.hh-4&&Math.abs(dx)>O.hw)a=[O.x+Math.sign(dx)*O.hw,cy];
+ else a=anc(O,cx,cy);
+ line(a,[cx,cy]);
+ el('circle',Object.assign({cx,cy,r:8,fill:o.key?C:BG,stroke:C,'stroke-width':2},o.der?{'stroke-dasharray':'3 2'}:{}));
+ let lp=o.lp;if(!lp){if(O.type==='e'&&Math.abs(dx)>O.hw)lp=dx>0?'r':'l';else if(O.type==='r'&&Math.abs(dx)>Math.abs(dy))lp=dx>0?'r':'l';else lp=dy<0?'t':'b';}
+ const P={r:[cx+14,cy+5,'start'],l:[cx-14,cy+5,'end'],t:[cx,cy-15,'middle'],b:[cx,cy+27,'middle']}[lp];
+ el('text',{x:P[0],y:P[1],'text-anchor':P[2],class:'att'},name,'text');
+ const LS={l:'labelPosition=left;verticalLabelPosition=middle;align=right;verticalAlign=middle;spacingRight=4;',r:'labelPosition=right;verticalLabelPosition=middle;align=left;verticalAlign=middle;spacingLeft=4;',t:'labelPosition=center;verticalLabelPosition=top;align=center;verticalAlign=bottom;',b:'labelPosition=center;verticalLabelPosition=bottom;align=center;verticalAlign=top;'}[lp];
+ const id='A'+(nid++);
+ vtx(id,name,cx-8,cy-8,16,16,`ellipse;html=1;aspect=fixed;fillColor=${o.key?C:BG};strokeColor=${C};strokeWidth=2;fontSize=14;${o.der?'dashed=1;':''}`+LS+FONT);
+ const q=pt(O,a);
+ edg('L'+(nid++),'',O.id,id,`endArrow=none;html=1;strokeColor=${C};strokeWidth=2;exitX=${q[0]};exitY=${q[1]};exitDx=0;exitDy=0;`);}
+
+
+ent('LIBRO',600,300);ent('SCOLASTICO',400,560);ent('NARRATIVA',800,560);ent('COPIA',1180,300,{weak:1});ent('STUDENTE',1180,700);ent('MATERIA',400,840);
+rel('HA_COPIA',900,300,{ident:1});rel('VENDE',1080,500);rel('ACQUISTA',1290,500);rel('ADOTTATO',400,700);
+(function(){const jy=440;line([400,524],[400,jy]);line([800,524],[800,jy]);line([400,jy],[800,jy]);line([600,jy],[600,347]);
+ el('polygon',{points:'600,336 591,354 609,354',fill:C,stroke:C});el('text',{x:615,y:400,class:'card'},'(t,e)','text');
+ const gs='edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;endFill=1;endSize=10;strokeColor='+C+';strokeWidth=2;exitX=0.5;exitY=0;entryX=0.5;entryY=1;';
+ edg('G1','',E.SCOLASTICO.id,E.LIBRO.id,gs);edg('G2','',E.NARRATIVA.id,E.LIBRO.id,gs);vtx('G3','(t,e)',610,385,40,20,'text;html=1;fontSize=13;'+FONT);})();
+link('LIBRO','HA_COPIA','(0,N)',{cd:40});link('COPIA','HA_COPIA','(1,1)',{cd:40});
+link('COPIA','VENDE','(1,1)',{cd:34});link('STUDENTE','VENDE','(0,N)',{cd:34});
+link('COPIA','ACQUISTA','(0,1)',{cd:34});link('STUDENTE','ACQUISTA','(0,N)',{cd:34});
+link('SCOLASTICO','ADOTTATO','(1,N)',{cd:30,ox:28});link('MATERIA','ADOTTATO','(0,N)',{cd:30,ox:28});
+attr('LIBRO','ISBN',-165,0,{key:1});attr('LIBRO','Titolo',-70,-95);attr('LIBRO','Autore',0,-100);attr('LIBRO','Editore',70,-95);
+attr('SCOLASTICO','Volume',-165,0);attr('NARRATIVA','Genere',165,0);
+attr('COPIA','NumCopia',-40,-95,{key:1});attr('COPIA','Condizioni',40,-95);attr('COPIA','Prezzo',165,0);
+attr('STUDENTE','Matricola',-70,90,{key:1,lp:'b'});attr('STUDENTE','Nome',0,100,{lp:'b'});attr('STUDENTE','Cognome',70,90,{lp:'b'});attr('STUDENTE','Classe',165,0);
+attr('MATERIA','IdMateria',-165,-15,{key:1});attr('MATERIA','Nome',-165,25);
+attr('ACQUISTA','DataAcquisto',0,-80,{lp:'t'});attr('ADOTTATO','AnnoCorso',-120,0,{lp:'l'});
+el('text',{x:40,y:50,class:'ent'},'Mini-E/R di prova – Mercatino dei libri usati (SOLUZIONE)','text');
+el('text',{x:40,y:76,class:'leg'},'● chiave · doppio rettangolo = entità debole (chiave: ISBN + NumCopia) · rombo doppio = relazione identificante · (t,e) = totale, esclusiva','text');
+const xml='<mxfile host="app.diagrams.net"><diagram id="mini" name="Mini-E/R soluzione"><mxGraphModel grid="0" page="0" background="'+BG+'"><root><mxCell id="0"/><mxCell id="1" parent="0"/>'+X.join('')+'</root></mxGraphModel></diagram></mxfile>';
+document.getElementById('b64').textContent=btoa(unescape(encodeURIComponent(xml)));
+</script></body></html>

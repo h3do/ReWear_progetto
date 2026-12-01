@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/* Scena originale per l'immagine di apertura di ReWear (1920x640) */
+html,body{margin:0;width:1920px;height:640px;overflow:hidden}
+.s{position:relative;width:1920px;height:640px;background:linear-gradient(180deg,#ece6f7 0%,#e4dcf3 72%,#cbb9a6 72%,#bda78f 100%);overflow:hidden;font-family:'Segoe UI Emoji','Segoe UI',sans-serif}
+.luce{position:absolute;left:1100px;top:-200px;width:900px;height:900px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 65%)}
+.battiscopa{position:absolute;left:0;right:0;top:455px;height:10px;background:#d8cfe8}
+.asse{position:absolute;top:120px;height:12px;border-radius:6px;background:#3a2c52}
+.gamba{position:absolute;top:120px;width:12px;height:350px;background:#3a2c52;border-radius:6px}
+.base{position:absolute;top:462px;height:10px;width:120px;border-radius:5px;background:#3a2c52}
+.capo{position:absolute;top:112px;display:flex;flex-direction:column;align-items:center}
+.capo svg{position:relative;z-index:2;margin-bottom:-26px}
+.capo span{line-height:1;filter:drop-shadow(0 18px 22px rgba(40,20,70,.28))}
+.specchio{position:absolute;left:1560px;top:40px;width:230px;height:520px;border-radius:150px 150px 12px 12px;border:12px solid #c9a46a;background:linear-gradient(160deg,#f7f4fd,#ddd3ef)}
+.pianta{position:absolute;left:1770px;top:300px;font-size:200px;filter:drop-shadow(0 14px 16px rgba(40,20,70,.25))}
+.scatole{position:absolute;left:1440px;top:390px;font-size:130px;filter:drop-shadow(0 12px 14px rgba(40,20,70,.25))}
+.scarpe{position:absolute;top:470px;font-size:84px;filter:drop-shadow(0 8px 10px rgba(40,20,70,.25))}
+.ombra{position:absolute;top:520px;height:30px;border-radius:50%;background:rgba(60,30,40,.18);filter:blur(10px)}
+</style></head><body><div class="s">
+<div class="luce"></div><div class="battiscopa"></div>
+<div class="ombra" style="left:780px;width:660px"></div>
+<div class="asse" style="left:780px;width:660px"></div><div class="gamba" style="left:785px"></div><div class="gamba" style="left:1423px"></div>
+<div class="base" style="left:732px"></div><div class="base" style="left:1370px"></div>
+<div id="capi"></div>
+<div class="scarpe" style="left:860px">👟</div><div class="scarpe" style="left:1020px">👢</div><div class="scarpe" style="left:1180px">👠</div>
+<div class="specchio"></div><div class="scatole">📦</div><div class="pianta">🪴</div>
+</div><script>
+const g=`<svg width="120" height="56" viewBox="0 0 120 56"><path d="M60 20 A8 8 0 1 1 66 12" fill="none" stroke="#3a2c52" stroke-width="4"/><path d="M60 20 L60 26 M10 50 L60 26 L110 50 Z" fill="none" stroke="#3a2c52" stroke-width="4" stroke-linejoin="round"/></svg>`;
+const capi=[['🧥',190],['👗',210],['👕',180],['🧥',190],['👚',180],['👖',190]];
+capi.forEach(([e,f],i)=>document.getElementById('capi').insertAdjacentHTML('beforeend',`<div class="capo" style="left:${800+i*106}px">${g}<span style="font-size:${f}px">${e}</span></div>`));
+</script></body></html>

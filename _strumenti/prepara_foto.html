@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReWear – Prepara le foto</title>
+<style>
+/* Strumento per sostituire le immagini degli articoli con foto vere: ritaglio 4:5, 600x750, JPEG leggero, nome aN_k.jpg */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--viola:#5B21B6;--viola-scuro:#4C1D95;--viola-chiaro:#F2ECFD;--testo:#1D1D24;--grigio:#6B6A75;--bordo:#E6E5EB;--sfondo2:#F5F4F8;--ok:#1E7D4F;--ok-chiaro:#E3F4EA;--err:#B3261E;--err-chiaro:#FBE4E2}
+body{font-family:'Segoe UI',system-ui,sans-serif;color:var(--testo);background:#fff;font-size:15px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--bordo);padding:14px 0}
+header .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header img{height:48px}
+h1{font-size:24px;font-weight:600}
+.guida{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0}
+.guida div{background:var(--sfondo2);border-radius:12px;padding:14px 16px;font-size:14px}
+.guida div>b:first-child{display:block;color:var(--viola);font-size:13px;letter-spacing:.5px;margin-bottom:4px}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:1px solid var(--bordo);border-radius:12px;padding:14px 16px;margin-bottom:22px;position:sticky;top:0;background:#fff;z-index:5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;height:40px;padding:0 16px;font:inherit;font-weight:600;font-size:14px;border:1.5px solid transparent;cursor:pointer;white-space:nowrap}
+.btn.pr{background:var(--viola);color:#fff}.btn.pr:hover{background:var(--viola-scuro)}
+.btn.se{border-color:var(--viola);color:var(--viola);background:#fff}.btn.se:hover{background:var(--viola-chiaro)}
+.btn.pi{height:34px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stato{font-size:14px;color:var(--grigio)}.stato.ok{color:var(--ok)}.stato.err{color:var(--err)}
+.cerca{margin-left:auto;border:1px solid var(--bordo);border-radius:8px;height:40px;padding:0 12px;font:inherit;min-width:220px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin-bottom:40px}
+.art{border:1px solid var(--bordo);border-radius:12px;padding:14px}
+.art h2{font-size:15px;font-weight:600;margin-bottom:2px}
+.art .sub{font-size:13px;color:var(--grigio);margin-bottom:10px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.slot{display:flex;flex-direction:column;gap:6px}
+.slot .nome{font-size:12px;color:var(--grigio);font-family:Consolas,monospace}
+.cornice{position:relative;aspect-ratio:4/5;border-radius:8px;overflow:hidden;background:var(--sfondo2);border:2px dashed transparent;cursor:pointer}
+.cornice.sopra{border-color:var(--viola);background:var(--viola-chiaro)}
+.cornice img,.cornice canvas{width:100%;height:100%;display:block;object-fit:cover}
+.cornice canvas{cursor:grab;touch-action:none}.cornice canvas:active{cursor:grabbing}
+.cornice .suggerimento{position:absolute;inset:auto 0 0 0;background:rgba(17,16,24,.62);color:#fff;font-size:12px;text-align:center;padding:6px}
+.cornice .badge{position:absolute;top:6px;left:6px;background:var(--ok);color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px}
+.ctrl{display:none;flex-direction:column;gap:6px}
+.slot.modifica .ctrl{display:flex}
+.ctrl label{font-size:12px;color:var(--grigio);display:flex;align-items:center;gap:8px}
+.ctrl input[type=range]{flex:1;accent-color:var(--viola)}
+.ctrl .riga{display:flex;gap:6px}.ctrl .riga .btn{flex:1}
+.msg{font-size:12px}.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.vuoto{color:var(--grigio);padding:30px;text-align:center}
+@media (max-width:900px){.guida{grid-template-columns:1fr 1fr}.cerca{margin-left:0;flex:1}}
+@media (max-width:520px){.guida{grid-template-columns:1fr}.lista{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="../05_2026-12-09_PWA/rewear/img/brand/rewear-logo.webp" alt="ReWear"><h1>Prepara le foto degli articoli</h1></div></header>
+<div class="wrap">
+  <div class="guida">
+    <div><b>1 · CARTELLA</b>Premi «Scegli la cartella img/articoli» e seleziona <code>05_2026-12-09_PWA/rewear/img/articoli</code>: le foto verranno salvate lì direttamente.</div>
+    <div><b>2 · FOTO</b>Trascina una foto sul riquadro dell'articolo, oppure cliccaci sopra per sceglierla. Foto 1 = copertina.</div>
+    <div><b>3 · INQUADRA</b>Trascina la foto per spostarla e usa lo zoom. Il riquadro è già nel formato verticale dell'app.</div>
+    <div><b>4 · SALVA</b>Premi «Salva». Poi riapri ReWear e premi <b>Ctrl + Shift + R</b> per vedere le foto nuove.</div>
+  </div>
+  <div class="barra">
+    <button class="btn pr" id="scegli-cartella">Scegli la cartella img/articoli</button>
+    <span class="stato" id="stato-cartella">Nessuna cartella scelta: le foto verranno scaricate nella cartella Download e dovrai copiarle tu in img/articoli.</span>
+    <input class="cerca" id="filtro" type="search" placeholder="Cerca articolo (nome o numero)" aria-label="Cerca articolo">
+  </div>
+  <main class="lista" id="lista"></main>
+</div>
+<input type="file" id="scelta-file" accept="image/*" hidden>
+<script src="../05_2026-12-09_PWA/rewear/data/dati.js"></script>
+<script>
+const W = 600, H = 750;                       // formato delle foto dell'app (4:5)
+const CARTELLA_APP = '../05_2026-12-09_PWA/rewear/img/articoli/';
+const MAX_KB = 300;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let cartella = null;                           // cartella scelta (File System Access API)
+const stati = {};                              // nome file -> { img, zoom, ox, oy }
+
+if (!window.DATI_INIZIALI) {
+  $('#lista').innerHTML = '<p class="vuoto">Non trovo i dati degli articoli (05_2026-12-09_PWA/rewear/data/dati.js). Apri questa pagina dalla cartella _strumenti del progetto.</p>';
+  throw new Error('dati mancanti');
+}
+const D = window.DATI_INIZIALI;
+const cat = id => D.categorie.find(c => c.idCategoria === id);
+const percorso = id => { const c = cat(id); return c ? [...(c.idPadre ? percorso(c.idPadre) : []), c.nome] : []; };
+
+/* ---------- elenco degli articoli con le due foto (entità debole FOTO_ARTICOLO) ---------- */
+function disegnaLista(filtro = '') {
+  const f = filtro.trim().toLowerCase();
+  const arts = D.articoli.filter(a => !f || String(a.idArticolo) === f || a.titolo.toLowerCase().includes(f));
+  $('#lista').innerHTML = arts.length ? arts.map(a => `
+    <section class="art"><h2>${a.idArticolo}. ${esc(a.titolo)}</h2><div class="sub">${esc(percorso(a.idCategoria).join(' › '))}</div>
+    <div class="slots">${[1, 2].map(n => { const nome = `a${a.idArticolo}_${n}.jpg`; return `
+      <div class="slot" data-nome="${nome}"><span class="nome">${n === 1 ? 'Foto 1 (copertina)' : 'Foto 2'} · ${nome}</span>
+        <div class="cornice" tabindex="0" role="button" aria-label="Scegli la foto ${n} per ${esc(a.titolo)}">
+          <img src="${CARTELLA_APP + nome}?v=${Date.now()}" alt="" onerror="this.style.visibility='hidden'">
+          <span class="suggerimento">Trascina qui una foto o clicca</span></div>
+        <div class="ctrl"><label>Zoom <input type="range" min="1" max="3" step="0.01" value="1"></label>
+          <div class="riga"><button class="btn pr pi salva">Salva</button><button class="btn se pi annulla">Annulla</button></div></div>
+        <span class="msg" role="status"></span></div>`; }).join('')}</div></section>`).join('')
+    : '<p class="vuoto">Nessun articolo trovato.</p>';
+  for (const slot of document.querySelectorAll('.slot')) collegaSlot(slot);
+}
+
+/* ---------- un riquadro: scelta del file, trascinamento, zoom, salvataggio ---------- */
+function collegaSlot(slot) {
+  const nome = slot.dataset.nome, cornice = $('.cornice', slot), msg = $('.msg', slot);
+  const avvisa = (t, tipo = '') => { msg.textContent = t; msg.className = 'msg ' + tipo; };
+  const apriScelta = () => { const i = $('#scelta-file'); i.onchange = () => { if (i.files[0]) carica(i.files[0]); i.value = ''; }; i.click(); };
+  cornice.addEventListener('click', e => { if (!stati[nome]) apriScelta(); });
+  cornice.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !stati[nome]) { e.preventDefault(); apriScelta(); } });
+  cornice.addEventListener('dragover', e => { e.preventDefault(); cornice.classList.add('sopra'); });
+  cornice.addEventListener('dragleave', () => cornice.classList.remove('sopra'));
+  cornice.addEventListener('drop', e => { e.preventDefault(); cornice.classList.remove('sopra'); const f = e.dataTransfer.files[0]; if (f) carica(f); });
+
+  async function carica(file) {
+    if (!file.type.startsWith('image/')) { avvisa('Questo file non è un\'immagine.', 'err'); return; }
+    let img;
+    try { img = await leggiImmagine(file); }
+    catch { avvisa('Formato non supportato (per esempio HEIC dell\'iPhone): convertila in JPG e riprova.', 'err'); return; }
+    stati[nome] = { img, zoom: 1, ox: 0, oy: 0 };
+    cornice.innerHTML = '<canvas width="300" height="375"></canvas><span class="suggerimento">Trascina per spostare</span>';
+    slot.classList.add('modifica');
+    $('input[type=range]', slot).value = 1;
+    avvisa(`${img.width}×${img.height} px · sposta e ingrandisci, poi Salva`);
+    attivaTrascinamento($('canvas', cornice));
+    anteprima();
+  }
+  function anteprima() { const c = $('canvas', cornice); if (c) disegna(c.getContext('2d'), c.width, c.height, stati[nome]); }
+  function attivaTrascinamento(canvas) {
+    let da = null;
+    canvas.addEventListener('pointerdown', e => { da = { x: e.clientX, y: e.clientY, ox: stati[nome].ox, oy: stati[nome].oy }; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', e => {
+      if (!da) return;
+      const k = W / canvas.getBoundingClientRect().width;      // da pixel sullo schermo a pixel della foto finale
+      stati[nome].ox = da.ox + (e.clientX - da.x) * k; stati[nome].oy = da.oy + (e.clientY - da.y) * k;
+      limita(stati[nome]); anteprima();
+    });
+    canvas.addEventListener('pointerup', () => { da = null; });
+    canvas.addEventListener('wheel', e => { e.preventDefault(); const r = $('input[type=range]', slot); r.value = Math.min(3, Math.max(1, +r.value - e.deltaY * 0.001)); r.dispatchEvent(new Event('input')); }, { passive: false });
+  }
+  $('input[type=range]', slot).addEventListener('input', e => { const s = stati[nome]; if (!s) return; s.zoom = +e.target.value; limita(s); anteprima(); });
+  $('.annulla', slot).addEventListener('click', () => { delete stati[nome]; slot.classList.remove('modifica'); ripristina(); avvisa(''); });
+  $('.salva', slot).addEventListener('click', async () => {
+    const b = $('.salva', slot); b.disabled = true;
+    try {
+      const blob = await esporta(stati[nome]);
+      const dove = await salvaFile(nome, blob);
+      delete stati[nome]; slot.classList.remove('modifica'); ripristina(true);
+      avvisa(`Salvata (${Math.round(blob.size / 1024)} KB) ${dove}`, 'ok');
+    } catch (e) { avvisa('Non sono riuscito a salvare: ' + e.message, 'err'); }
+    b.disabled = false;
+  });
+  function ripristina(salvata = false) {
+    cornice.innerHTML = `<img src="${CARTELLA_APP + nome}?v=${Date.now()}" alt="" onerror="this.style.visibility='hidden'">${salvata && cartella ? '<span class="badge">NUOVA</span>' : ''}<span class="suggerimento">Trascina qui una foto o clicca</span>`;
+  }
+}
+
+/* ---------- ritaglio "cover" con zoom e spostamento ---------- */
+function scala(s) { return Math.max(W / s.img.width, H / s.img.height) * s.zoom; }
+function limita(s) {
+  const k = scala(s), mx = Math.max(0, (s.img.width * k - W) / 2), my = Math.max(0, (s.img.height * k - H) / 2);
+  s.ox = Math.min(mx, Math.max(-mx, s.ox)); s.oy = Math.min(my, Math.max(-my, s.oy));
+}
+function disegna(ctx, cw, ch, s) {
+  const r = cw / W, k = scala(s) * r, iw = s.img.width * k, ih = s.img.height * k;
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(s.img, (cw - iw) / 2 + s.ox * r, (ch - ih) / 2 + s.oy * r, iw, ih);
+}
+async function esporta(s) {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  disegna(c.getContext('2d'), W, H, s);
+  for (const q of [0.85, 0.78, 0.7, 0.6]) {             // la qualità scende finché la foto pesa meno di 300 KB
+    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', q));
+    if (blob.size <= MAX_KB * 1024 || q === 0.6) return blob;
+  }
+}
+function leggiImmagine(file) {
+  return new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(file); });
+}
+
+/* ---------- salvataggio: nella cartella scelta, oppure come download ---------- */
+async function salvaFile(nome, blob) {
+  if (cartella) {
+    const fh = await cartella.getFileHandle(nome, { create: true });
+    const w = await fh.createWritable(); await w.write(blob); await w.close();
+    return 'nella cartella img/articoli.';
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return 'in Download: copiala in img/articoli.';
+}
+$('#scegli-cartella').addEventListener('click', async () => {
+  const st = $('#stato-cartella');
+  if (!window.showDirectoryPicker) { st.textContent = 'Questo browser non permette di scegliere una cartella: usa Edge o Chrome, oppure le foto verranno scaricate in Download.'; st.className = 'stato err'; return; }
+  try {
+    const dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'rewear-foto' });
+    let giusta = false; try { await dir.getFileHandle('a1_1.jpg'); giusta = true; } catch { }
+    cartella = dir;
+    st.textContent = giusta ? `Cartella «${dir.name}» pronta: le foto verranno salvate direttamente lì.` : `Attenzione: in «${dir.name}» non trovo a1_1.jpg. Sei sicuro che sia 05_2026-12-09_PWA/rewear/img/articoli?`;
+    st.className = 'stato ' + (giusta ? 'ok' : 'err');
+  } catch (e) { if (e.name !== 'AbortError') { st.textContent = 'Non posso usare questa cartella: ' + e.message; st.className = 'stato err'; } }
+});
+$('#filtro').addEventListener('input', e => disegnaLista(e.target.value));
+disegnaLista();
+</script>
+</body>
+</html>
