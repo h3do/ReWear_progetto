@@ -106,9 +106,28 @@ function costruisciSchema(ENTITA, RELAZIONI) {
     diagram: { meta: { name: 'ReWear_ER_definitivo', version: 1 }, notes: 'ReWear – schema E/R definitivo. Generato da _strumenti/genera_erschema.js a partire da modello.js.', nodes: nodi, edges: archi, generalizationGroups: [gen] } };
 }
 
+/* E/R versione 1 (27/11): 14 entità, senza la chat (CONVERSAZIONE, MESSAGGIO e le loro relazioni),
+   senza CostoProtezione in ORDINE e con l'entità debole che si chiamava ancora FOTO */
+function versione1(ENTITA, RELAZIONI, V1_ESCLUSE, V1_REL_ESCLUSE) {
+  const ent = ENTITA.filter(e => !V1_ESCLUSE.includes(e.nome))
+    .map(e => e.nome === 'ORDINE' ? { ...e, attr: e.attr.filter(a => a[0] !== 'CostoProtezione') } : e);
+  const rel = RELAZIONI.filter(r => !V1_REL_ESCLUSE.includes(r[0]));
+  const schema = costruisciSchema(ent, rel);
+  const d = schema.diagram;
+  d.meta.name = 'ReWear_ER_v1';
+  d.notes = 'ReWear – schema E/R versione 1 (27/11). Generato da _strumenti/genera_erschema.js a partire da modello.js.';
+  d.nodes.forEach(n => { if (n.id === 'FOTO_ARTICOLO') n.label = 'FOTO'; });
+  return schema;
+}
+
 if (typeof module !== 'undefined' && require.main === module) {
   const fs = require('fs'), path = require('path');
-  const { ENTITA, RELAZIONI } = require('./modello');
+  const { ENTITA, RELAZIONI, V1_ESCLUSE, V1_REL_ESCLUSE } = require('./modello');
+  const v1 = versione1(ENTITA, RELAZIONI, V1_ESCLUSE, V1_REL_ESCLUSE);
+  const outV1 = path.join(__dirname, '..', '03_2026-11-27_ER_v1', 'ReWear_ER_v1.erschema');
+  fs.writeFileSync(outV1, JSON.stringify(v1, null, 2));
+  console.log('Creato', path.relative(path.join(__dirname, '..'), outV1), '-', v1.diagram.nodes.filter(n => n.type === 'entity').length, 'entità,',
+    v1.diagram.nodes.filter(n => n.type === 'relationship').length, 'relazioni');
   const schema = costruisciSchema(ENTITA, RELAZIONI);
   const out = path.join(__dirname, '..', '04_2026-12-04_ER_definitivo_e_SQL', 'ReWear_ER_definitivo.erschema');
   fs.writeFileSync(out, JSON.stringify(schema, null, 2));
