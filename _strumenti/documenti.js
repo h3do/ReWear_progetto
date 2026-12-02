@@ -113,7 +113,7 @@ scrivi('03_er_v1', pagina('E/R – versione 1', 'Consegna del 27/11 · prima ver
 <div class="box">Nella versione definitiva aggiungerò la <b>chat</b> (CONVERSAZIONE e MESSAGGIO) e il <b>costo della protezione acquisti</b> nell'ordine, e rinominerò FOTO in FOTO_ARTICOLO.</div>`));
 
 /* ===== 04 – 04/12: E/R definitivo + schema logico ===== */
-scrivi('04_er_definitivo_logico', pagina('E/R definitivo e schema logico', 'Consegna del 04/12 · 16 entità, 19 relazioni · file: ReWear_ER_definitivo.drawio, rewear.sql', `
+scrivi('04_er_definitivo_logico', pagina('E/R definitivo e schema logico', 'Consegna del 04/12 · 16 entità, 19 relazioni · file: ReWear_ER_definitivo.erschema (buildER), .drawio, rewear.sql', `
 <img class="er" src="${ER_DEF}">
 <h2>Cosa è cambiato dalla versione 1</h2>
 <ul><li>Aggiunte <b>CONVERSAZIONE</b> e <b>MESSAGGIO</b> con le relazioni <b>PARTECIPA</b> (N:M, ogni chat ha esattamente <b>(2,2)</b> partecipanti), <b>CONTIENE</b> e <b>INVIA</b>: servono alla chat tra acquirente e venditore.</li>
@@ -140,7 +140,12 @@ JOIN ORDINE O   ON O.IdOrdine = R.IdOrdine
 JOIN ARTICOLO A ON A.IdOrdine = O.IdOrdine
 JOIN UTENTE U   ON U.IdUtente = A.IdVenditore
 GROUP BY U.IdUtente, U.Username;</pre>
-<h2>Come modificare il diagramma (3 passaggi)</h2>
+<h2>Lo stesso schema in buildER</h2>
+<p>Lo schema è disponibile anche per <b>buildER</b> (signortynam.github.io/buildER), lo strumento usato in classe: file <code>ReWear_ER_definitivo.erschema</code> (già disposto in ordine, senza linee che si incrociano) e <code>ReWear_ER_definitivo.ers</code> (lo stesso schema scritto come codice). buildER lo controlla e risponde «Diagramma valido – nessun errore o warning».</p>
+<ol><li><b>Apri il file:</b> in buildER apri il tuo progetto, poi menu <b>File › Importa schema .erschema</b> e scegli <code>ReWear_ER_definitivo.erschema</code>.</li>
+<li><b>Modifica:</b> trascina entità e rombi per spostarli; doppio clic su un nome per rinominarlo; seleziona una linea per cambiarne la cardinalità. In alternativa apri il pannello <b>Code</b> e modifica il testo: il disegno si aggiorna da solo.</li>
+<li><b>Salva:</b> File › Esporta schema corrente .erschema (oppure «Esporta» per l'immagine PNG/SVG).</li></ol>
+<h2>Come modificare il diagramma in draw.io (3 passaggi)</h2>
 <ol><li><b>Apri il file:</b> vai su <b>app.diagrams.net</b> → «Apri un diagramma esistente» (o menu File › Apri da › Dispositivo) e scegli <code>ReWear_ER_definitivo.drawio</code>.</li>
 <li><b>Cambia una cardinalità:</b> fai doppio clic sulla linea (per esempio quella tra VENDITORE e PUBBLICA), cancella «(1,N)» e scrivi il nuovo valore. Per spostare un'entità trascinala: le linee la seguono. Per rinominare fai doppio clic sul testo.</li>
 <li><b>Salva una copia:</b> File › Salva con nome (o «Esporta come › PNG/PDF» per l'immagine) e dai un nome nuovo, così l'originale resta intatto.</li></ol>`));
@@ -226,7 +231,7 @@ ${S('pc_10_accedi', '<b>Iscriviti | Accedi</b> (accedi.html): si sceglie un uten
 <h2 class="pag">8. Come è organizzata l'app</h2>
 <ul><li><b>Dati</b>: la cartella <code>data/</code> contiene un file JSON <b>per ogni tabella dello schema logico</b> (utenti.json, venditori.json, articoli.json, foto_articolo.json, articolo_colore.json…), collegati tramite le chiavi esterne, esattamente come nel database.</li>
 <li><b>Salvataggio</b>: al primo avvio i dati vengono copiati nel browser (localStorage); da lì in poi annunci, offerte, ordini e recensioni restano salvati anche dopo aver ricaricato la pagina. Dal profilo si può «azzerare la demo».</li>
-<li><b>Codice</b>: <code>js/db.js</code> (lettura e scrittura delle tabelle, come delle query), <code>js/ui.js</code> (parti comuni), <code>js/pagine.js</code> (le 9 pagine), <code>css/style.css</code> (grafica per PC e telefono).</li>
+<li><b>Codice</b>: <code>js/db.js</code> (lettura e scrittura delle tabelle, come delle query), <code>js/ui.js</code> (parti comuni), <code>js/pagine.js</code> (le 11 pagine), <code>css/style.css</code> (grafica per PC e telefono).</li>
 <li><b>PWA</b>: <code>manifest.webmanifest</code> (nome, icone, colori: l'app si installa) e <code>sw.js</code> (service worker che salva tutti i file: l'app si apre anche offline).</li>
 <li><b>Accesso</b>: dalla pagina «Iscriviti | Accedi» si sceglie un utente di prova, <b>giulia.m</b> (venditrice, ma compra anche) o <b>marco_99</b> (acquirente), oppure ci si iscrive con un nuovo account: l'iscrizione aggiunge una riga in UTENTE e una in ACQUIRENTE. Le pagine private (vendi, pagamento, messaggi, ordini, preferiti) chiedono di accedere. Non servono password: è una demo.</li><li><b>Catalogo</b>: 7 reparti (Donna, Uomo, Bambini, Casa, Elettronica, Libri e media, Sport) con gruppi e sottocategorie su 3 livelli, tutti nella sola tabella CATEGORIA grazie alla relazione ricorsiva SOTTOCATEGORIA.</li></ul>
 <h2>9. Verifiche eseguite</h2>

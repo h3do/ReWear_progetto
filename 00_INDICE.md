@@ -2,6 +2,9 @@
 Progetto individuale «Progettare un database» · Classe 5G · Informatica · prof.ssa Buccino · Tema D – Vendita dell'usato  
 Scadenze su Classroom alle **23:59**, salvo dove indicato. **Consegni tu**: nessun file è stato inviato alla prof.
 
+> **Tutto pronto da caricare:** cartella `00_CONSEGNA_PRONTA` (una sottocartella per scadenza, i link, le versioni Word modificabili e `LEGGIMI.md`). Si rigenera con `powershell -ExecutionPolicy Bypass -File _strumenti\prepara_consegna.ps1`.
+> **Schema E/R per buildER:** `04_2026-12-04_ER_definitivo_e_SQL/ReWear_ER_definitivo.erschema` (File › Importa schema .erschema), generato da `modello.js` con `node _strumenti/genera_erschema.js`.
+
 | Data e ora | Cosa consegnare | File |
 |---|---|---|
 | mer 18/11 ore 14:00 | Scelta del tema (**già scaduta**: comunicala subito) | messaggio alla prof: «Tema D – Vendita dell'usato» |

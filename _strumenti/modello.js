@@ -1,4 +1,4 @@
-// Modello concettuale di RIGIRO: unica fonte per tabelle degli attributi, relazioni e schema logico nei documenti.
+// Modello concettuale di ReWear: unica fonte per tabelle degli attributi, relazioni e schema logico nei documenti.
 // attributo: [nome, tipo, chiave ('PK' | 'PK parziale' | 'derivato' | ''), obbligatorio (true/false), vincoli]
 const ENTITA = [
   { nome: 'UTENTE', desc: 'Persona registrata. Entità padre della generalizzazione.', attr: [

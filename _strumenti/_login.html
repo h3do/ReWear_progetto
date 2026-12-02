@@ -1,0 +1,11 @@
+<!doctype html>
+<!-- Pagina di supporto SOLO per le schermate (schermate.sh): sceglie l'utente di prova e apre la pagina richiesta.
+     schermate.sh la copia nella cartella dell'app e la toglie alla fine: non va pubblicata. -->
+<meta charset="utf-8">
+<script>
+const q = new URLSearchParams(location.search);
+localStorage.removeItem('rewear_db_v2');               // si parte sempre dai dati di prova
+if (q.get('u')) localStorage.setItem('rewear_utente', q.get('u')); else localStorage.removeItem('rewear_utente');
+if (q.get('chiudi')) localStorage.setItem('rewear_avviso_sped', '1');
+location.replace(q.get('p') || 'index.html');
+</script>

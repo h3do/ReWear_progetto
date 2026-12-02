@@ -1,4 +1,4 @@
-// Dati di esempio di RIGIRO: UNA sola fonte per i JSON dell'app e per l'SQL.
+// Dati di esempio di ReWear: UNA sola fonte per i JSON dell'app e per l'SQL.
 // Ogni chiave è una tabella dello schema logico; i nomi dei campi sono quelli dell'E/R.
 
 const utenti = [

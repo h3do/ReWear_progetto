@@ -42,7 +42,7 @@ ol li,ul li{margin-bottom:3px}
 .firma{margin-top:30px;color:#6B6A75;font-size:9pt}
 </style></head><body>
 <div class="testata"><img src="../../05_2026-12-09_PWA/rewear/img/brand/rewear-logo.webp" alt="ReWear" style="height:50px"><span class="i">Classe 5G · Informatica · prof.ssa Buccino · a.s. 2026/27<br>Progetto individuale – Tema D: vendita dell'usato</span></div>
-<h1>E/R definitivo e schema logico</h1><div class="sub">Consegna del 04/12 · 16 entità, 19 relazioni · file: ReWear_ER_definitivo.drawio, rewear.sql</div>
+<h1>E/R definitivo e schema logico</h1><div class="sub">Consegna del 04/12 · 16 entità, 19 relazioni · file: ReWear_ER_definitivo.erschema (buildER), .drawio, rewear.sql</div>
 <img class="er" src="../../04_2026-12-04_ER_definitivo_e_SQL/ReWear_ER_definitivo.png">
 <h2>Cosa è cambiato dalla versione 1</h2>
 <ul><li>Aggiunte <b>CONVERSAZIONE</b> e <b>MESSAGGIO</b> con le relazioni <b>PARTECIPA</b> (N:M, ogni chat ha esattamente <b>(2,2)</b> partecipanti), <b>CONTIENE</b> e <b>INVIA</b>: servono alla chat tra acquirente e venditore.</li>
@@ -79,7 +79,12 @@ JOIN ORDINE O   ON O.IdOrdine = R.IdOrdine
 JOIN ARTICOLO A ON A.IdOrdine = O.IdOrdine
 JOIN UTENTE U   ON U.IdUtente = A.IdVenditore
 GROUP BY U.IdUtente, U.Username;</pre>
-<h2>Come modificare il diagramma (3 passaggi)</h2>
+<h2>Lo stesso schema in buildER</h2>
+<p>Lo schema è disponibile anche per <b>buildER</b> (signortynam.github.io/buildER), lo strumento usato in classe: file <code>ReWear_ER_definitivo.erschema</code> (già disposto in ordine, senza linee che si incrociano) e <code>ReWear_ER_definitivo.ers</code> (lo stesso schema scritto come codice). buildER lo controlla e risponde «Diagramma valido – nessun errore o warning».</p>
+<ol><li><b>Apri il file:</b> in buildER apri il tuo progetto, poi menu <b>File › Importa schema .erschema</b> e scegli <code>ReWear_ER_definitivo.erschema</code>.</li>
+<li><b>Modifica:</b> trascina entità e rombi per spostarli; doppio clic su un nome per rinominarlo; seleziona una linea per cambiarne la cardinalità. In alternativa apri il pannello <b>Code</b> e modifica il testo: il disegno si aggiorna da solo.</li>
+<li><b>Salva:</b> File › Esporta schema corrente .erschema (oppure «Esporta» per l'immagine PNG/SVG).</li></ol>
+<h2>Come modificare il diagramma in draw.io (3 passaggi)</h2>
 <ol><li><b>Apri il file:</b> vai su <b>app.diagrams.net</b> → «Apri un diagramma esistente» (o menu File › Apri da › Dispositivo) e scegli <code>ReWear_ER_definitivo.drawio</code>.</li>
 <li><b>Cambia una cardinalità:</b> fai doppio clic sulla linea (per esempio quella tra VENDITORE e PUBBLICA), cancella «(1,N)» e scrivi il nuovo valore. Per spostare un'entità trascinala: le linee la seguono. Per rinominare fai doppio clic sul testo.</li>
 <li><b>Salva una copia:</b> File › Salva con nome (o «Esporta come › PNG/PDF» per l'immagine) e dai un nome nuovo, così l'originale resta intatto.</li></ol></body></html>
