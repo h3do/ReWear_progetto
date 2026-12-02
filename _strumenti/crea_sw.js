@@ -13,7 +13,7 @@ const files = [];
 })(root);
 files.sort();
 const versione = 'rewear-v' + new Date().toISOString().slice(0, 19).replace(/\D/g, '');
-fs.writeFileSync(path.join(root, 'sw.js'), `/* RIGIRO – service worker (generato da _strumenti/crea_sw.js)
+fs.writeFileSync(path.join(root, 'sw.js'), `/* ReWear – service worker (generato da _strumenti/crea_sw.js)
    Salva tutti i file dell'app alla prima visita: dopo, l'app si apre anche offline. */
 const CACHE = '${versione}';
 const FILES = ['./', ${files.map(f => `'${f}'`).join(', ')}];
@@ -24,13 +24,18 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim()));
 });
-/* prima la copia salvata (veloce e offline), poi la rete; le pagine con ?id=... usano la stessa pagina salvata */
+/* pagine, stile, codice e dati: prima la rete (così gli aggiornamenti arrivano subito), poi la copia salvata se sei offline.
+   immagini: prima la copia salvata (più veloce). Le pagine con ?id=... usano la stessa pagina salvata. */
+const salva = (req, res) => { if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(req, copia)); } return res; };
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request).then(res => {
-    if (res.ok) { const copia = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copia)); }
-    return res;
-  }).catch(() => caches.match('index.html'))));
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (/\\.(jpg|jpeg|png|webp|svg)$/i.test(url.pathname)) {
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => salva(e.request, res))));
+    return;
+  }
+  e.respondWith(fetch(e.request).then(res => salva(e.request, res))
+    .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
 });
 `);
 console.log(versione, files.length, 'file');
