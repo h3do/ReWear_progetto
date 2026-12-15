@@ -2,7 +2,7 @@
 Progetto individuale «Progettare un database» · Classe 5G · Informatica · prof. Buccino · Tema D – Vendita dell'usato  
 Scadenze su Classroom alle **23:59**, salvo dove indicato. **Consegni tu**: nessun file è stato inviato alla prof.
 
-> **Tutto pronto da caricare:** cartella `00_CONSEGNA_PRONTA` (una sottocartella per scadenza, i link, le versioni Word modificabili e `LEGGIMI.md`). Si rigenera con `powershell -ExecutionPolicy Bypass -File _strumenti\prepara_consegna.ps1`.
+> **Cartella da consegnare:** si rigenera con `node _strumenti/prepara_consegna_definitiva.js` (dopo `node _strumenti/documenti.js` e `bash _strumenti/stampa_pdf.sh`).
 > **Schema E/R per buildER:** `04_2026-12-04_ER_definitivo_e_SQL/ReWear_ER_definitivo.erschema` (File › Importa schema .erschema), generato da `modello.js` con `node _strumenti/genera_erschema.js`.
 
 | Data e ora | Cosa consegnare | File |
@@ -11,7 +11,7 @@ Scadenze su Classroom alle **23:59**, salvo dove indicato. **Consegni tu**: ness
 | ven 20/11, 23:59 | Descrizione del tema ed entità candidate (in ritardo: consegnala comunque) | `01_2026-11-20_descrizione_tema/ReWear_Descrizione_tema_ed_entita_candidate.pdf` |
 | mer 25/11, 23:59 | Entità e attributi | `02_2026-11-25_entita_e_attributi/ReWear_Tabelle_entita_attributi.pdf` |
 | ven 27/11, 23:59 | E/R versione 1 + log | `03_2026-11-27_ER_v1/ReWear_ER_v1.pdf` (+ `.png`, `.drawio`), `ReWear_ER_v1_spiegazione.pdf`; log da `08_log_settimanale/` |
-| ven 04/12, 23:59 | E/R definitivo + log · **mini-E/R in classe** | `04_2026-12-04_ER_definitivo_e_SQL/ReWear_ER_Definitivo.pdf` (+ `.png`, `.drawio`), `ReWear_ER_definitivo_e_schema_logico.pdf`, `rewear.sql`; allenamento: `mini_ER_di_prova/MiniER_esercizio.pdf` (soluzione a parte: `MiniER_soluzione.pdf`, `.drawio`, `.png`) |
+| ven 04/12, 23:59 | E/R definitivo + log · **mini-E/R in classe** | `04_2026-12-04_ER_definitivo_e_SQL/ReWear_ER_definitivo.pdf` (+ `.png`, `.drawio`), `ReWear_ER_definitivo_e_schema_logico.pdf`, `rewear.sql`; allenamento: `mini_ER_di_prova/MiniER_esercizio.pdf` (soluzione a parte: `MiniER_soluzione.pdf`, `.drawio`, `.png`) |
 | mer 09/12, 23:59 | Prima versione dell'app online su GitHub | cartella `05_2026-12-09_PWA/rewear/` (sorgenti + README + docs) · istruzioni: `05_2026-12-09_PWA/Istruzioni_pubblicazione_GitHub.pdf` |
 | **gio 10/12, ore 8:00** | **Prodotto finale**: link app, link GitHub, video, PDF | `06_2026-12-10_consegna_finale/ReWear_Documento_finale.pdf`, `ReWear_Copione_video.pdf` (registra tu), `Riepilogo_link_da_consegnare.md` |
 | gio 10 – ven 11/12 | Presentazione in classe (~5 min) e domande | `07_2026-12-10_11_presentazione/ReWear_Presentazione_orale.pdf` |
@@ -22,7 +22,7 @@ Scadenze su Classroom alle **23:59**, salvo dove indicato. **Consegni tu**: ness
 - `_strumenti/` → **non va consegnato**: script che ho usato per generare dati, immagini, E/R, SQL, schermate e PDF. Se cambi qualcosa in `seed.js` o `modello.js` puoi rigenerare tutto (servono Node.js ed Edge).
 
 ## Verifiche eseguite
-Percorso completo provato con i due utenti di prova (annuncio con foto → preferito → offerta → accettazione → pagamento simulato → spedito → consegnato → recensione), rifiuto di un'offerta, filtri, salvataggio dopo il ricaricamento, apertura offline, layout su telefono 375 px, integrità dei dati (PK, FK, UNIQUE, CHECK, totali). **Non verificati qui**: l'esecuzione di `rewear.sql` su MySQL (non installato su questo PC), l'apertura dei `.drawio` su diagrams.net e la pubblicazione su GitHub (manca l'accesso: vedi istruzioni).
+Percorso completo provato con i due utenti di prova (annuncio con foto → preferito → offerta → accettazione → pagamento simulato → spedito → consegnato → recensione), rifiuto di un'offerta, filtri, salvataggio dopo il ricaricamento, apertura offline, layout su telefono 375 px, integrità dei dati (PK, FK, UNIQUE, CHECK, totali). `rewear.sql` e `test_vincoli.sql` sono stati eseguiti su MariaDB 10.4.32 (XAMPP) e i file `.erschema` importati in buildER 7.6.1. **Non verificati**: MySQL 8 e l'installazione su un telefono vero.
 
 ## Aprire l'app e lavorare con Visual Studio Code
 Per vederla subito: **doppio clic** su `05_2026-12-09_PWA/rewear/index.html`.
