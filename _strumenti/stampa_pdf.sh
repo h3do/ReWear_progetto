@@ -17,4 +17,6 @@ done <<'LISTA'
 06_copione_video 06_2026-12-10_consegna_finale/ReWear_Copione_video.pdf
 07_presentazione 07_2026-12-10_11_presentazione/ReWear_Presentazione_orale.pdf
 08_modello_logico 04_2026-12-04_ER_definitivo_e_SQL/ReWear_Modello_Logico.pdf
+09_log_settimanale 08_log_settimanale/ReWear_Log_settimanale.pdf
+10_guida_personale 07_2026-12-10_11_presentazione/ReWear_Guida_personale.pdf
 LISTA

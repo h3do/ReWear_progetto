@@ -8,7 +8,7 @@ const SCH = '../schermate';
 const ER_V1 = `${R}/03_2026-11-27_ER_v1/ReWear_ER_v1.png`, ER_DEF = `${R}/04_2026-12-04_ER_definitivo_e_SQL/ReWear_ER_definitivo.png`;
 const MINI = `${R}/04_2026-12-04_ER_definitivo_e_SQL/mini_ER_di_prova/MiniER_soluzione_diagramma.png`;
 const LINK_APP = 'https://h3do.github.io/rewear/', LINK_REPO = 'https://github.com/h3do/rewear';
-const INTEST = 'Hedijan Valishta · Classe 5G · Informatica · prof. Buccino · a.s. 2026/27';
+const INTEST = 'Hedijan Valishta · Classe 5G · Informatica · prof. Buccino · a.s. 2026/2027';
 
 const CSS = `
 @page{size:A4;margin:16mm 15mm 16mm}
@@ -60,7 +60,7 @@ ol li,ul li{margin-bottom:3px}
 const LOGO_SRC = `${R}/05_2026-12-09_PWA/rewear/img/brand/rewear-logo.webp`;
 const LOGO = `<img src="${LOGO_SRC}" alt="ReWear" style="height:50px">`;
 const pagina = (titolo, sottotitolo, corpo, cop = '') => `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${titolo}</title><style>${CSS}</style></head><body>
-${cop}<div class="testata">${LOGO}<span class="i">${INTEST}<br>Progetto individuale – Tema D: vendita dell'usato</span></div>
+${cop}<div class="testata">${LOGO}<span class="i">${INTEST}<br>Progetto ReWear – Tema D: vendita dell'usato</span></div>
 <h1>${titolo}</h1><div class="sub">${sottotitolo}</div>${corpo}</body></html>`;
 const scrivi = (nome, html) => fs.writeFileSync(path.join(OUT, nome + '.html'), html);
 
@@ -132,7 +132,7 @@ ${tabEntita()}
 /* ===== 03 – 27/11: E/R versione 1 ===== */
 scrivi('03_er_v1', pagina('E/R – versione 1', 'Consegna del 27/11 · prima versione del diagramma (14 entità). File modificabile: ReWear_ER_v1.drawio', `
 <p>Il diagramma è nella pagina seguente, in orizzontale. Notazione: rettangoli = entità, rombi = associazioni, cerchi = attributi (pieni = identificatori), doppio rettangolo = entità debole, doppio rombo = associazione identificante, freccia = generalizzazione.</p>
-${erPagina(ER_V1, 'E/R versione 1 – file modificabile ReWear_ER_v1.drawio (draw.io) e ReWear_ER_v1.erschema (buildER)')}
+${erPagina(ER_V1, 'E/R versione 1 – consegnato anche come file modificabile per buildER (ER_v1_buildER.erschema)')}
 <h2>Relazioni e cardinalità</h2>${legendaCard}${tabRelazioni(V1_REL_ESCLUSE)}
 <h2>Scelte di progettazione</h2>${scelte.replace(/<li><b>PrezzoVendita[\s\S]*?<\/li>\n?/, '').replace(/<li><b>Regole controllate[\s\S]*?<\/li>/, '')}
 <div class="box">Nella versione definitiva aggiungerò la <b>chat</b> (CONVERSAZIONE e MESSAGGIO), il <b>prezzo di vendita effettivo</b> e il <b>costo della protezione acquisti</b> nell'ordine, e rinominerò FOTO in FOTO_ARTICOLO.</div>`));
@@ -140,7 +140,7 @@ ${erPagina(ER_V1, 'E/R versione 1 – file modificabile ReWear_ER_v1.drawio (dra
 /* ===== 04 – 04/12: E/R definitivo + schema logico ===== */
 scrivi('04_er_definitivo_logico', pagina('E/R definitivo e schema logico', 'Consegna del 04/12, rivista il 15/12 · 16 entità, 19 associazioni · file: ReWear_ER_definitivo.drawio, .pdf, .png, ReWear_ER_definitivo.erschema (buildER), rewear.sql, test_vincoli.sql', `
 <p>Il diagramma è nella pagina seguente, in orizzontale (il PDF separato <code>ReWear_ER_definitivo.pdf</code> è vettoriale: si può ingrandire senza perdere qualità).</p>
-${erPagina(ER_DEF, 'E/R definitivo – file modificabile ReWear_ER_definitivo.drawio (draw.io) e ReWear_ER_definitivo.erschema (buildER)')}
+${erPagina(ER_DEF, 'E/R definitivo – consegnato anche come file modificabile per buildER (ER_definitivo_buildER.erschema)')}
 <h2>Cosa è cambiato dalla versione 1</h2>
 <ul><li>Aggiunte <b>CONVERSAZIONE</b> e <b>MESSAGGIO</b> con le relazioni <b>PARTECIPA</b> (N:M, ogni chat ha esattamente <b>(2,2)</b> partecipanti), <b>CONTIENE</b> e <b>INVIA</b>: servono alla chat tra acquirente e venditore.</li>
 <li>Aggiunti <b>PrezzoVendita</b> e <b>CostoProtezione</b> in ORDINE: il totale pagato si spiega come prezzo effettivo + protezione + spedizione.</li>
@@ -246,7 +246,7 @@ scrivi('06_documento_finale', pagina('Documento di progetto', 'Consegna finale d
 <h2>2. Diagramma E/R definitivo</h2>
 <table><tr><th>Requisito della traccia</th><th>Soluzione</th></tr><tr><td>≥ 10 entità</td><td>16 entità</td></tr><tr><td>≥ 2 N:M</td><td>PREFERITO, HA_COLORE, SEGUE, PARTECIPA</td></tr><tr><td>1 generalizzazione</td><td>UTENTE → VENDITORE, ACQUIRENTE (t,s) = totale e sovrapposta</td></tr><tr><td>1 entità debole</td><td>FOTO_ARTICOLO (IdArticolo + NumFoto), associazione identificante HA_FOTO</td></tr></table>
 <p>Il diagramma è nella pagina seguente, in orizzontale. Notazione: rettangoli = entità, rombi = associazioni, cerchi = attributi (pieni = identificatori), «(0,1)» = attributo opzionale, doppio rettangolo = entità debole, doppio rombo = associazione identificante, freccia verso UTENTE = generalizzazione.</p>
-${erPagina(ER_DEF, 'Schema E/R definitivo di ReWear – versione modificabile: ReWear_ER_definitivo.drawio (draw.io) e ReWear_ER_definitivo.erschema (buildER)')}
+${erPagina(ER_DEF, 'Schema E/R definitivo di ReWear – il file modificabile per buildER è nel repository (docs/ReWear_ER_definitivo.erschema)')}
 <h2>3. Entità e attributi</h2>${tabEntita()}
 <h2 class="pag">4. Relazioni e cardinalità</h2>${legendaCard}${tabRelazioni()}
 <h2>5. Scelte di progettazione</h2>${scelte}
@@ -265,8 +265,8 @@ ${S('pc_06_messaggi', '<b>Messaggi e offerte</b> (messaggi.html?c=…): chat (CO
 ${S('pc_07_ordine', '<b>Ordine e spedizione</b> (ordine.html?id=…): stati pagato → spedito → consegnato → recensione, con tracking. Qui l\'ordine #3: il venditore ha accettato un\'offerta, quindi si paga 8,00 € invece di 10,00 € (PrezzoVendita) + 1,10 € di protezione + 4,49 € di spedizione = 13,59 €.')}
 ${S('pc_08_profilo', '<b>Profilo</b> (profilo.html?id=…): articoli, recensioni ricevute, follower, acquisti e vendite.')}
 ${S('pc_10_accedi', '<b>Iscriviti | Accedi</b> (accedi.html): si sceglie un utente di prova oppure ci si iscrive (nuova riga in UTENTE e in ACQUIRENTE). Le pagine private rimandano qui se non si è collegati.')}
-<h3>Su telefono</h3><div class="tre">${['tel_01_home', 'tel_03_articolo', 'tel_06_messaggi'].map(i => `<div class="shot"><img src="${SCH}/${i}.png"></div>`).join('')}</div>
-<div class="cap">Su telefono il menu diventa una barra in basso con il pulsante «+ Vendi» al centro; i filtri si aprono a schermo intero.</div>
+<div style="break-inside:avoid;break-before:page"><h3>Su telefono</h3><div class="tre">${['tel_01_home', 'tel_03_articolo', 'tel_06_messaggi'].map(i => `<div class="shot" style="margin:4px 0"><img src="${SCH}/${i}.png" style="max-height:200mm;object-fit:contain"></div>`).join('')}</div>
+<div class="cap">Su telefono il menu diventa una barra in basso con il pulsante «+ Vendi» al centro; i filtri si aprono a schermo intero.</div></div>
 <h2 class="pag">8. Come è organizzata l'app</h2>
 <ul><li><b>Dati</b>: la cartella <code>data/</code> contiene un file JSON <b>per ogni tabella dello schema logico</b> (utenti.json, venditori.json, articoli.json, foto_articolo.json, articolo_colore.json…), collegati tramite le chiavi esterne, esattamente come nel database.</li>
 <li><b>Salvataggio</b>: al primo avvio i dati vengono copiati nel browser (localStorage); da lì in poi annunci, offerte, ordini e recensioni restano salvati anche dopo aver ricaricato la pagina. Dal profilo si può «azzerare la demo».</li>
@@ -422,3 +422,7 @@ ${REVISIONE}
 <h2>Coerenza</h2>
 <p>Lo stesso schema è usato in tre posti: questo documento, lo script <b>rewear.sql</b> (CREATE TABLE con PRIMARY KEY, FOREIGN KEY, UNIQUE e CHECK + i dati di esempio) e la cartella <code>data/</code> dell'app, che contiene un file JSON per ogni tabella (${T.utenti.length} utenti, ${T.articoli.length} articoli, ${T.foto_articolo.length} foto, ${T.ordini.length} ordini). Tabelle, colonne e chiavi sono le stesse nei tre posti, e lo script SQL inserisce gli stessi dati di esempio che usa l'app.</p>`));
 }
+
+/* documenti solo locali (non pubblicati su GitHub), se presenti */
+const LOCALI = path.join(__dirname, 'documenti_personali.js');
+if (fs.existsSync(LOCALI)) eval(fs.readFileSync(LOCALI, 'utf8'));
