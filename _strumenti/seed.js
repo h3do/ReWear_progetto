@@ -10,10 +10,10 @@ const utenti = [
 ];
 // Generalizzazione totale e sovrapposta: ogni utente è venditore e/o acquirente.
 const venditori = [
-  { idUtente: 1, bio: 'Svuoto l\'armadio: capi tenuti bene, spedisco in 24 ore.', numeroVendite: 2 },
-  { idUtente: 3, bio: null, numeroVendite: 0 },
-  { idUtente: 4, bio: 'Streetwear e accessori.', numeroVendite: 0 },
-  { idUtente: 5, bio: 'Amo il vintage anni \'80 e \'90.', numeroVendite: 0 },
+  { idUtente: 1, bio: 'Svuoto l\'armadio: capi tenuti bene, spedisco in 24 ore.' },
+  { idUtente: 3, bio: null },
+  { idUtente: 4, bio: 'Streetwear e accessori.' },
+  { idUtente: 5, bio: 'Amo il vintage anni \'80 e \'90.' },
 ];
 const acquirenti = [
   { idUtente: 1, indirizzoSpedizione: 'Via Torino 14, 20123 Milano' },
@@ -62,7 +62,7 @@ const colori = [['Nero', '#222222'], ['Bianco', '#F5F5F0'], ['Blu', '#3B5B9A'], 
   .map(([nome, codiceHex], i) => ({ idColore: i + 1, nome, codiceHex }));
 const C = n => colori.find(c => c.nome === n).idColore;
 
-// [id, emoji per la foto, titolo, descrizione, prezzo, condizioni, categoria, taglia, marca, colori, venditore, data, stato, idOrdine]
+// [id, emoji per la foto, titolo, descrizione, prezzo, condizioni, categoria, taglia, marca, colori, venditore, data, stato]
 const A = [
   [1, '🧥', "Giacca di jeans vintage anni '90", 'Giacca in denim originale anni \'90, lavaggio medio. Indossata poche volte, nessun difetto. Spalle 46 cm, lunghezza 64 cm, maniche 62 cm.', 25, 'ottime', 211, 'M', "Levi's", ['Blu'], 1, '2026-11-22'],
   [2, '👟', 'Sneakers in pelle bianche', 'Sneakers in pelle, suola un po\' consumata ma ancora in ottimo stato. Lavate.', 40, 'buone', 221, '42', 'Nike', ['Bianco', 'Viola'], 3, '2026-11-21'],
@@ -72,7 +72,7 @@ const A = [
   [6, '🥾', 'Stivaletti in camoscio', 'Stivaletti in camoscio marrone, trattati con spray impermeabile.', 45, 'ottime', 122, '39', 'Clarks', ['Marrone'], 4, '2026-11-19'],
   [7, '🧣', 'Sciarpa in lana', 'Sciarpa morbida in misto lana, 180 cm.', 9, 'ottime', 141, null, 'Benetton', ['Rosso'], 1, '2026-11-15'],
   [8, '🕶️', 'Occhiali da sole', 'Occhiali da sole con custodia originale. Lenti senza graffi.', 35, 'buone', 232, null, 'Ray-Ban', ['Nero'], 3, '2026-11-17'],
-  [9, '👕', 'T-shirt basic in cotone', 'T-shirt in cotone pesante, vestibilità regolare.', 10, 'ottime', 213, 'L', 'Carhartt', ['Verde'], 4, '2026-11-21'],
+  [9, '👕', 'T-shirt basic in cotone', 'T-shirt in cotone pesante, vestibilità regolare.', 10, 'ottime', 213, 'L', 'Carhartt', ['Verde'], 4, '2026-11-21', 'venduto'],
   [10, '🧢', 'Cappellino con visiera', 'Cappellino regolabile, mai usato.', 12, 'nuovo con cartellino', 231, null, 'New Era', ['Nero'], 4, '2026-11-16'],
   [11, '👚', 'Top in cotone', 'Top leggero in cotone, scollo a V.', 8, 'ottime', 112, 'M', 'Mango', ['Rosa'], 5, '2026-11-22'],
   [12, '🧥', 'Parka imbottito', 'Parka caldo con cappuccio, perfetto per l\'inverno. Zip funzionante.', 38, 'buone', 211, 'L', 'Napapijri', ['Verde'], 5, '2026-11-20'],
@@ -80,8 +80,8 @@ const A = [
   [14, '🎒', 'Zaino da scuola', 'Zaino capiente con tasca per il PC. Qualche segno di usura.', 16, 'discrete', 132, null, 'Eastpak', ['Grigio'], 4, '2026-11-12'],
   [15, '👔', 'Camicia bianca slim', 'Camicia in cotone, colletto francese. Stirata.', 7, 'ottime', 214, 'M', 'H&M', ['Bianco'], 3, '2026-11-23'],
   [16, '🧸', 'Orsetto di peluche', 'Peluche vintage, lavato a mano. Ideale da collezione.', 6, 'buone', 311, null, null, ['Marrone'], 5, '2026-11-10'],
-  [17, '🧤', 'Guanti in pelle', 'Guanti in vera pelle foderati.', 14, 'ottime', 141, null, null, ['Marrone'], 1, '2026-10-28', 'venduto', 1],
-  [18, '👘', 'Kimono leggero', 'Kimono a fantasia, taglia unica.', 22, 'ottime', 112, 'M', 'Mango', ['Viola', 'Rosa'], 1, '2026-10-30', 'venduto', 2],
+  [17, '🧤', 'Guanti in pelle', 'Guanti in vera pelle foderati.', 14, 'ottime', 141, null, null, ['Marrone'], 1, '2026-10-28', 'venduto'],
+  [18, '👘', 'Kimono leggero', 'Kimono a fantasia, taglia unica.', 22, 'ottime', 112, 'M', 'Mango', ['Viola', 'Rosa'], 1, '2026-10-30', 'venduto'],
   [19, '🎮', 'Console portatile con 2 giochi', 'Console portatile funzionante, con caricatore e due giochi. Qualche graffio sul retro.', 120, 'buone', 511, null, 'Nintendo', ['Nero'], 4, '2026-11-29'],
   [20, '📱', 'Smartphone 128 GB', 'Batteria all\'88%, sempre usato con cover e pellicola. Sbloccato per tutti gli operatori.', 180, 'ottime', 521, null, 'Samsung', ['Nero'], 3, '2026-11-28'],
   [21, '🎧', 'Cuffie wireless', 'Cuffie senza fili con cancellazione del rumore, custodia inclusa.', 45, 'ottime', 531, null, 'Sony', ['Nero'], 1, '2026-11-30'],
@@ -98,7 +98,7 @@ const A = [
 const articoli = A.map(r => ({
   idArticolo: r[0], titolo: r[2], descrizione: r[3], prezzo: r[4], condizioni: r[5], stato: r[12] || 'disponibile',
   dataPubblicazione: r[11], idVenditore: r[10], idCategoria: r[6], idTaglia: r[7] ? T(r[7]) : null,
-  idMarca: r[8] ? M(r[8]) : null, idOrdine: r[13] || null,
+  idMarca: r[8] ? M(r[8]) : null,
 }));
 const emoji = Object.fromEntries(A.map(r => [r[0], r[1]]));
 const foto_articolo = A.flatMap(r => [1, 2].map(n => ({ idArticolo: r[0], numFoto: n, url: `img/articoli/a${r[0]}_${n}.jpg` })));
@@ -121,30 +121,40 @@ const segue = [
 const offerte = [
   { idOfferta: 1, importo: 20, dataOra: '2026-11-23 18:20', stato: 'in attesa', idAcquirente: 2, idArticolo: 1 },
   { idOfferta: 2, importo: 28, dataOra: '2026-11-20 10:05', stato: 'rifiutata', idAcquirente: 3, idArticolo: 4 },
+  // offerta accettata: l'ordine 3 usa questo importo come PrezzoVendita (non il prezzo di listino di 10 €)
+  { idOfferta: 3, importo: 8, dataOra: '2026-11-25 10:00', stato: 'accettata', idAcquirente: 1, idArticolo: 9 },
 ];
-// Ordini già conclusi (servono per recensioni e valutazione media)
+// Ordini (INCLUDE 1:1: ogni ordine contiene UN articolo, indicato da idArticolo)
+// Totale = PrezzoVendita + CostoProtezione (0,70 € + 5%) + costo della spedizione
 const ordini = [
-  { idOrdine: 1, dataOra: '2026-11-02 18:32', totale: 18.39, costoProtezione: 1.40, stato: 'completato', idAcquirente: 2 },
-  { idOrdine: 2, dataOra: '2026-11-05 09:10', totale: 26.79, costoProtezione: 1.80, stato: 'completato', idAcquirente: 3 },
+  { idOrdine: 1, dataOra: '2026-11-02 18:32', prezzoVendita: 14, costoProtezione: 1.40, totale: 18.39, stato: 'completato', idAcquirente: 2, idArticolo: 17 },
+  { idOrdine: 2, dataOra: '2026-11-05 09:10', prezzoVendita: 22, costoProtezione: 1.80, totale: 26.79, stato: 'completato', idAcquirente: 3, idArticolo: 18 },
+  // comprato con l'offerta accettata n. 3: 8,00 + 1,10 + 4,49 (domicilio) = 13,59
+  { idOrdine: 3, dataOra: '2026-11-25 12:30', prezzoVendita: 8, costoProtezione: 1.10, totale: 13.59, stato: 'spedito', idAcquirente: 1, idArticolo: 9 },
 ];
 const pagamenti = [
-  { idPagamento: 1, metodo: 'carta', importo: 18.39, dataOra: '2026-11-02 18:32', idOrdine: 1 },
-  { idPagamento: 2, metodo: 'paypal', importo: 26.79, dataOra: '2026-11-05 09:10', idOrdine: 2 },
+  { idPagamento: 1, metodo: 'carta', dataOra: '2026-11-02 18:32', idOrdine: 1 },
+  { idPagamento: 2, metodo: 'paypal', dataOra: '2026-11-05 09:10', idOrdine: 2 },
+  { idPagamento: 3, metodo: 'carta', dataOra: '2026-11-25 12:30', idOrdine: 3 },
 ];
 const spedizioni = [
   { idSpedizione: 1, modalita: 'punto di ritiro', costo: 2.99, corriere: 'InPost', codiceTracking: 'IP4829301IT', idOrdine: 1 },
   { idSpedizione: 2, modalita: 'punto di ritiro', costo: 2.99, corriere: 'InPost', codiceTracking: 'IP4830552IT', idOrdine: 2 },
+  { idSpedizione: 3, modalita: 'domicilio', costo: 4.49, corriere: 'BRT', codiceTracking: 'BRT0581734IT', idOrdine: 3 },
 ];
 const recensioni = [
   { idRecensione: 1, voto: 5, testo: 'Spedizione velocissima, guanti identici alle foto!', data: '2026-11-06', idOrdine: 1 },
   { idRecensione: 2, voto: 4, testo: 'Tutto ok, pacco un po\' rovinato ma articolo perfetto.', data: '2026-11-09', idOrdine: 2 },
 ];
-const conversazioni = [{ idConversazione: 1, dataCreazione: '2026-11-23 18:10' }];
-const partecipa = [{ idUtente: 1, idConversazione: 1 }, { idUtente: 2, idConversazione: 1 }];
+const conversazioni = [{ idConversazione: 1, dataCreazione: '2026-11-23 18:10' }, { idConversazione: 2, dataCreazione: '2026-11-25 10:00' }];
+// PARTECIPA: esattamente 2 utenti per conversazione
+const partecipa = [{ idUtente: 1, idConversazione: 1 }, { idUtente: 2, idConversazione: 1 }, { idUtente: 1, idConversazione: 2 }, { idUtente: 4, idConversazione: 2 }];
 const messaggi = [
   { idMessaggio: 1, testo: 'Ciao! La giacca di jeans è ancora disponibile?', dataOra: '2026-11-23 18:10', letto: true, idConversazione: 1, idMittente: 2 },
   { idMessaggio: 2, testo: 'Ciao, sì! È in ottime condizioni 😊', dataOra: '2026-11-23 18:14', letto: true, idConversazione: 1, idMittente: 1 },
   { idMessaggio: 3, testo: 'Ti ho fatto un\'offerta di 20,00 €, va bene?', dataOra: '2026-11-23 18:20', letto: false, idConversazione: 1, idMittente: 2 },
+  { idMessaggio: 4, testo: 'Ho fatto un\'offerta di 8,00 € per "T-shirt basic in cotone".', dataOra: '2026-11-25 10:00', letto: true, idConversazione: 2, idMittente: 1 },
+  { idMessaggio: 5, testo: 'Ho accettato la tua offerta di 8,00 €! L\'articolo è riservato per te: puoi completare l\'acquisto.', dataOra: '2026-11-25 11:05', letto: true, idConversazione: 2, idMittente: 4 },
 ];
 
 module.exports = {

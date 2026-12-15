@@ -2,3 +2,5 @@
 00_CONSEGNA_PRONTA/
 # impostazioni locali dell'editor: non vanno pubblicate
 .claude/
+# copie dei file sostituiti nella revisione del 15/12 (restano solo in locale)
+_archivio_vecchi_ER_15-12/

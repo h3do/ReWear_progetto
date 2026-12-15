@@ -12,7 +12,7 @@ pc pc_03_articolo 2 "articolo.html?id=1"
 pc pc_04_vendi 1 vendi.html
 pc pc_05_pagamento 2 "pagamento.html?id=6"
 pc pc_06_messaggi 2 "messaggi.html?c=1"
-pc pc_07_ordine 2 "ordine.html?id=1"
+pc pc_07_ordine 1 "ordine.html?id=3"
 pc pc_08_profilo 2 "profilo.html?id=1#recensioni"
 pc pc_09_preferiti 2 preferiti.html
 pc pc_10_accedi "" accedi.html

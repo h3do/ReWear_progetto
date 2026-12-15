@@ -2,6 +2,7 @@
 // già disposto in modo ordinato (nessun incrocio tra le linee delle relazioni).
 // Fonte dei dati: modello.js (la stessa dei PDF e di rewear.sql).
 // Uso: node _strumenti/genera_erschema.js → crea 04_2026-12-04_ER_definitivo_e_SQL/ReWear_ER_definitivo.erschema
+// Le posizioni vengono da er_pos_def.json / er_pos_v1.json (scritti da er_nanni.js), così buildER mostra lo stesso disegno del PDF.
 // In buildER: «Importa schema .erschema». Poi puoi spostare e modificare tutto a mano e riesportarlo.
 
 /* ---------- disposizione (angolo in alto a sinistra di entità e relazioni) ---------- */
@@ -30,7 +31,9 @@ const ARCHI = {
 const DIMENSIONI = { CONVERSAZIONE: 170, FOTO_ARTICOLO: 170, APPARTIENE: 150, PAGATO_CON: 150, SPEDITO_CON: 160, SOTTOCATEGORIA: 180,
   DI_MARCA: 140, HA_COLORE: 140, HA_TAGLIA: 140, PARTECIPA: 140, PREFERITO: 140 };
 
-function costruisciSchema(ENTITA, RELAZIONI) {
+function costruisciSchema(ENTITA, RELAZIONI, POS, convBuildER = false) {
+  // convBuildER = true: cardinalità scambiate di lato, perché buildER legge (min,max) come partecipazione dell'entità vicina
+  // (convenzione opposta a quella usata nel PDF della classe). Serve per far funzionare «Traduci» e la validazione di buildER.
   const ascii = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9_]/g, '_');
   const card = c => c.replace(/\s/g, '');
   const parte = s => { const m = s.match(/^(\S+)(?:\s*\(([^)]+)\))?$/); return { ent: m[1], ruolo: m[2] }; };
@@ -61,7 +64,7 @@ function costruisciSchema(ENTITA, RELAZIONI) {
   for (const [rel, a, ca, b, cb, , attributi] of RELAZIONI) {
     usati.add(rel);
     nodi.push({ height: 78, id: rel, label: rel, type: 'relationship', width: DIMENSIONI[rel] || 130, x: 0, y: 0 });
-    [[parte(a), ca], [parte(b), cb]].forEach(([p, c], i) => {
+    (convBuildER ? [[parte(a), cb], [parte(b), ca]] : [[parte(a), ca], [parte(b), cb]]).forEach(([p, c], i) => {
       const pid = `participation-${rel}-${p.ent}-${i + 1}`;
       const part = { cardinality: card(c), id: pid, relationshipId: rel }; if (p.ruolo) part.role = p.ruolo;
       entita[p.ent].relationshipParticipations.push(part);
@@ -85,6 +88,10 @@ function costruisciSchema(ENTITA, RELAZIONI) {
 
   /* posizioni */
   const perId = Object.fromEntries(nodi.map(n => [n.id, n]));
+  if (POS) { // stessa disposizione del PDF (er_pos_*.json scritto da er_nanni.js): i centri diventano angoli in alto a sinistra
+    nodi.filter(n => n.type !== 'attribute').forEach(n => { const p = POS.nodi[n.id]; if (!p) throw new Error('posizione mancante: ' + n.id); n.x = Math.round(p[0] - n.width / 2); n.y = Math.round(p[1] - n.height / 2); });
+    Object.entries(attributiDi).forEach(([owner, att]) => att.forEach(a => { const p = (POS.attributi[owner] || {})[a.label]; if (!p) throw new Error('posizione mancante: ' + owner + '.' + a.label); a.x = Math.round(p[0] - a.width / 2); a.y = Math.round(p[1] - a.height / 2); }));
+  } else {
   nodi.filter(n => n.type !== 'attribute').forEach(n => { const p = POSIZIONI[n.id]; if (p) { n.x = p[0]; n.y = p[1]; } });
   Object.entries(attributiDi).forEach(([owner, att]) => {
     const p = perId[owner], cx = p.x + p.width / 2, cy = p.y + p.height / 2;
@@ -101,18 +108,19 @@ function costruisciSchema(ENTITA, RELAZIONI) {
       a.x = Math.round(x - a.width / 2); a.y = Math.round(y - a.height / 2);
     });
   });
+  }
 
   return { version: 1, kind: 'er-studio-schema', savedAt: new Date().toISOString(),
     diagram: { meta: { name: 'ReWear_ER_definitivo', version: 1 }, notes: 'ReWear – schema E/R definitivo. Generato da _strumenti/genera_erschema.js a partire da modello.js.', nodes: nodi, edges: archi, generalizationGroups: [gen] } };
 }
 
 /* E/R versione 1 (27/11): 14 entità, senza la chat (CONVERSAZIONE, MESSAGGIO e le loro relazioni),
-   senza CostoProtezione in ORDINE e con l'entità debole che si chiamava ancora FOTO */
-function versione1(ENTITA, RELAZIONI, V1_ESCLUSE, V1_REL_ESCLUSE) {
+   senza CostoProtezione e PrezzoVendita in ORDINE e con l'entità debole che si chiamava ancora FOTO */
+function versione1(ENTITA, RELAZIONI, V1_ESCLUSE, V1_REL_ESCLUSE, POS) {
   const ent = ENTITA.filter(e => !V1_ESCLUSE.includes(e.nome))
-    .map(e => e.nome === 'ORDINE' ? { ...e, attr: e.attr.filter(a => a[0] !== 'CostoProtezione') } : e);
+    .map(e => e.nome === 'ORDINE' ? { ...e, attr: e.attr.filter(a => !['CostoProtezione', 'PrezzoVendita'].includes(a[0])) } : e);
   const rel = RELAZIONI.filter(r => !V1_REL_ESCLUSE.includes(r[0]));
-  const schema = costruisciSchema(ent, rel);
+  const schema = costruisciSchema(ent, rel, POS);
   const d = schema.diagram;
   d.meta.name = 'ReWear_ER_v1';
   d.notes = 'ReWear – schema E/R versione 1 (27/11). Generato da _strumenti/genera_erschema.js a partire da modello.js.';
@@ -123,14 +131,20 @@ function versione1(ENTITA, RELAZIONI, V1_ESCLUSE, V1_REL_ESCLUSE) {
 if (typeof module !== 'undefined' && require.main === module) {
   const fs = require('fs'), path = require('path');
   const { ENTITA, RELAZIONI, V1_ESCLUSE, V1_REL_ESCLUSE } = require('./modello');
-  const v1 = versione1(ENTITA, RELAZIONI, V1_ESCLUSE, V1_REL_ESCLUSE);
+  const pos = v => { const f = path.join(__dirname, `er_pos_${v}.json`); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
+  const v1 = versione1(ENTITA, RELAZIONI, V1_ESCLUSE, V1_REL_ESCLUSE, pos('v1'));
   const outV1 = path.join(__dirname, '..', '03_2026-11-27_ER_v1', 'ReWear_ER_v1.erschema');
   fs.writeFileSync(outV1, JSON.stringify(v1, null, 2));
   console.log('Creato', path.relative(path.join(__dirname, '..'), outV1), '-', v1.diagram.nodes.filter(n => n.type === 'entity').length, 'entità,',
     v1.diagram.nodes.filter(n => n.type === 'relationship').length, 'relazioni');
-  const schema = costruisciSchema(ENTITA, RELAZIONI);
+  const schema = costruisciSchema(ENTITA, RELAZIONI, pos('def'));
   const out = path.join(__dirname, '..', '04_2026-12-04_ER_definitivo_e_SQL', 'ReWear_ER_definitivo.erschema');
   fs.writeFileSync(out, JSON.stringify(schema, null, 2));
+  const sb = costruisciSchema(ENTITA, RELAZIONI, pos('def'), true);
+  sb.diagram.meta.name = 'ReWear_ER_definitivo_convenzione_buildER';
+  sb.diagram.notes = 'ReWear – stesso schema, con le cardinalità nella convenzione di buildER (partecipazione): per usare Traduci (schema logico).';
+  const outB = path.join(__dirname, '..', '04_2026-12-04_ER_definitivo_e_SQL', 'ReWear_ER_definitivo_convenzione_buildER.erschema');
+  fs.writeFileSync(outB, JSON.stringify(sb, null, 2)); console.log('Creato', path.basename(outB));
   const d = schema.diagram;
   console.log('Creato', path.relative(path.join(__dirname, '..'), out), '-', d.nodes.filter(n => n.type === 'entity').length, 'entità,',
     d.nodes.filter(n => n.type === 'relationship').length, 'relazioni,', d.nodes.filter(n => n.type === 'attribute').length, 'attributi');

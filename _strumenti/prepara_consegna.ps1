@@ -16,13 +16,15 @@ $lista = @(
   @('3_ven-27-11_ER_versione_1', '03_2026-11-27_ER_v1\ReWear_ER_v1_spiegazione.pdf'),
   @('3_ven-27-11_ER_versione_1', '03_2026-11-27_ER_v1\ReWear_ER_v1.drawio'),
   @('Log_del_venerdi', '08_log_settimanale\Modello_log_del_venerdi.md'),
-  @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_definitivo.pdf'),
-  @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_definitivo.png'),
+  @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_Definitivo.pdf'),
+  @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_Definitivo.png'),
   @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_definitivo_e_schema_logico.pdf'),
   @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\rewear.sql'),
   @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_definitivo.erschema'),
   @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_definitivo.ers'),
-  @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_definitivo.drawio'),
+  @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_Definitivo.drawio'),
+  @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_ER_Iniziale.drawio'),
+  @('4_ven-04-12_ER_definitivo_e_SQL', '04_2026-12-04_ER_definitivo_e_SQL\ReWear_Modello_Logico.pdf'),
   @('6_gio-10-12_ore8_Prodotto_finale', '06_2026-12-10_consegna_finale\ReWear_Documento_finale.pdf'),
   @('6_gio-10-12_ore8_Prodotto_finale', '06_2026-12-10_consegna_finale\ReWear_Copione_video.pdf'),
   @('7_gio-ven-10-11-12_Presentazione', '07_2026-12-10_11_presentazione\ReWear_Presentazione_orale.pdf')
@@ -56,7 +58,8 @@ $doc = @(
   @('04_er_definitivo_logico', 'ReWear_ER_definitivo_e_schema_logico'),
   @('06_documento_finale', 'ReWear_Documento_finale'),
   @('06_copione_video', 'ReWear_Copione_video'),
-  @('07_presentazione', 'ReWear_Presentazione_orale')
+  @('07_presentazione', 'ReWear_Presentazione_orale'),
+  @('08_modello_logico', 'ReWear_Modello_Logico')
 )
 # ogni documento viene convertito in un job separato (dal processo principale Word si blocca all'apertura dell'HTML)
 $converti = {

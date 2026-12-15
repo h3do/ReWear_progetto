@@ -1,0 +1,350 @@
+{
+ "nodi": {
+  "UTENTE": [
+   1500,
+   460
+  ],
+  "SEGUE": [
+   950,
+   460
+  ],
+  "VENDITORE": [
+   1150,
+   760
+  ],
+  "ACQUIRENTE": [
+   1850,
+   760
+  ],
+  "PUBBLICA": [
+   1150,
+   980
+  ],
+  "PREFERITO": [
+   1500,
+   980
+  ],
+  "FA": [
+   1850,
+   980
+  ],
+  "EFFETTUA": [
+   2550,
+   760
+  ],
+  "ARTICOLO": [
+   1150,
+   1220
+  ],
+  "RIGUARDA": [
+   1500,
+   1220
+  ],
+  "OFFERTA": [
+   1850,
+   1220
+  ],
+  "SOTTOCATEGORIA": [
+   390,
+   980
+  ],
+  "CATEGORIA": [
+   390,
+   1220
+  ],
+  "APPARTIENE": [
+   780,
+   1220
+  ],
+  "TAGLIA": [
+   390,
+   1460
+  ],
+  "HA_TAGLIA": [
+   780,
+   1460
+  ],
+  "MARCA": [
+   390,
+   1680
+  ],
+  "DI_MARCA": [
+   780,
+   1680
+  ],
+  "COLORE": [
+   390,
+   1900
+  ],
+  "HA_COLORE": [
+   780,
+   1900
+  ],
+  "FOTO_ARTICOLO": [
+   390,
+   2120
+  ],
+  "HA_FOTO": [
+   780,
+   2120
+  ],
+  "INCLUDE": [
+   1850,
+   1480
+  ],
+  "ORDINE": [
+   2550,
+   1480
+  ],
+  "PAGATO_CON": [
+   2130,
+   1760
+  ],
+  "SPEDITO_CON": [
+   2550,
+   1760
+  ],
+  "RICEVE": [
+   2990,
+   1760
+  ],
+  "PAGAMENTO": [
+   2130,
+   2000
+  ],
+  "SPEDIZIONE": [
+   2550,
+   2000
+  ],
+  "RECENSIONE": [
+   2990,
+   2000
+  ]
+ },
+ "attributi": {
+  "UTENTE": {
+   "IdUtente": [
+    1368,
+    337
+   ],
+   "Username": [
+    1429,
+    317
+   ],
+   "Email": [
+    1500,
+    258
+   ],
+   "Città": [
+    1571,
+    317
+   ],
+   "DataIscrizione": [
+    1632,
+    337
+   ]
+  },
+  "SEGUE": {
+   "DataInizio": [
+    950,
+    330
+   ]
+  },
+  "VENDITORE": {
+   "Bio": [
+    960,
+    760
+   ]
+  },
+  "ACQUIRENTE": {
+   "IndirizzoSpedizione": [
+    2010,
+    668
+   ]
+  },
+  "PREFERITO": {
+   "DataAggiunta": [
+    1650,
+    1060
+   ]
+  },
+  "ARTICOLO": {
+   "IdArticolo": [
+    880,
+    880
+   ],
+   "Titolo": [
+    880,
+    920
+   ],
+   "Descrizione": [
+    880,
+    960
+   ],
+   "Prezzo": [
+    880,
+    1000
+   ],
+   "Condizioni": [
+    880,
+    1040
+   ],
+   "Stato": [
+    880,
+    1080
+   ],
+   "DataPubblicazione": [
+    880,
+    1120
+   ]
+  },
+  "OFFERTA": {
+   "IdOfferta": [
+    2060,
+    1160
+   ],
+   "Importo": [
+    2060,
+    1200
+   ],
+   "DataOra": [
+    2060,
+    1240
+   ],
+   "Stato": [
+    2060,
+    1280
+   ]
+  },
+  "ORDINE": {
+   "IdOrdine": [
+    2760,
+    1400
+   ],
+   "DataOra": [
+    2760,
+    1434
+   ],
+   "Totale": [
+    2760,
+    1468
+   ],
+   "Stato": [
+    2760,
+    1502
+   ]
+  },
+  "PAGAMENTO": {
+   "IdPagamento": [
+    2040,
+    2100
+   ],
+   "Metodo": [
+    2130,
+    2156
+   ],
+   "DataOra": [
+    2220,
+    2100
+   ]
+  },
+  "SPEDIZIONE": {
+   "IdSpedizione": [
+    2400,
+    2100
+   ],
+   "Modalità": [
+    2475,
+    2156
+   ],
+   "Costo": [
+    2550,
+    2100
+   ],
+   "Corriere": [
+    2625,
+    2156
+   ],
+   "CodiceTracking": [
+    2700,
+    2100
+   ]
+  },
+  "RECENSIONE": {
+   "IdRecensione": [
+    2877.5,
+    2100
+   ],
+   "Voto": [
+    2952.5,
+    2156
+   ],
+   "Testo": [
+    3027.5,
+    2100
+   ],
+   "Data": [
+    3102.5,
+    2156
+   ]
+  },
+  "CATEGORIA": {
+   "IdCategoria": [
+    175,
+    1200
+   ],
+   "Nome": [
+    175,
+    1240
+   ]
+  },
+  "TAGLIA": {
+   "IdTaglia": [
+    175,
+    1420
+   ],
+   "Etichetta": [
+    175,
+    1460
+   ],
+   "Sistema": [
+    175,
+    1500
+   ]
+  },
+  "MARCA": {
+   "IdMarca": [
+    175,
+    1660
+   ],
+   "Nome": [
+    175,
+    1700
+   ]
+  },
+  "COLORE": {
+   "IdColore": [
+    175,
+    1860
+   ],
+   "Nome": [
+    175,
+    1900
+   ],
+   "CodiceHex": [
+    175,
+    1940
+   ]
+  },
+  "FOTO_ARTICOLO": {
+   "NumFoto": [
+    175,
+    2080
+   ],
+   "Url": [
+    175,
+    2160
+   ]
+  }
+ }
+}

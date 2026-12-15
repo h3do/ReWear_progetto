@@ -1,6 +1,6 @@
 # ReWear – cartella pronta per la consegna
 
-Progetto individuale «Progettare un database» · Classe 5G · prof.ssa Buccino · Tema D – Vendita dell'usato.
+Progetto individuale «Progettare un database» · Classe 5G · prof. Buccino · Tema D – Vendita dell'usato.
 Le cartelle sono in ordine di scadenza (Classroom, ore 23:59 salvo dove indicato). Carica su Classroom **i file della cartella** di quella scadenza.
 
 | Cartella | Scadenza | Cosa caricare |
