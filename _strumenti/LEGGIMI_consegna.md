@@ -10,8 +10,8 @@ Le cartelle sono in ordine di scadenza (Classroom, ore 23:59 salvo dove indicato
 | `3_ven-27-11_ER_versione_1` | ven 27/11 | PDF dell'E/R, PNG, PDF della spiegazione (il `.drawio` è il file modificabile) + log del venerdì |
 | `4_ven-04-12_ER_definitivo_e_SQL` | ven 04/12 | PDF dell'E/R, PNG, PDF «E/R definitivo e schema logico», `rewear.sql`, il file buildER `ReWear_ER_definitivo.erschema` + log del venerdì. **In classe: mini-E/R** |
 | `5_mer-09-12_App_online_su_GitHub` | mer 09/12 | i due link del file `LINK_da_consegnare.txt` |
-| `6_gio-10-12_ore8_Prodotto_finale` | **gio 10/12 entro le 8:00** | `ReWear_Documento_finale.pdf`, link app, link GitHub, **link del video** (da registrare: segui `ReWear_Copione_video.pdf`) |
-| `7_gio-ven-10-11-12_Presentazione` | gio 10 – ven 11/12 | niente da caricare: è la scaletta per presentare in classe (circa 5 minuti) |
+| `6_gio-10-12_ore8_Prodotto_finale` | **gio 10/12 entro le 8:00** | `ReWear_Documento_finale.pdf`, link app, link GitHub, **link del video** |
+| `7_gio-ven-10-11-12_Presentazione` | gio 10 – ven 11/12 | niente da caricare: si fa in classe |
 | `Log_del_venerdi` | ogni venerdì | modello e spunti: scrivi il log con parole tue |
 
 ## Controllo dei requisiti della traccia
@@ -22,7 +22,6 @@ Le cartelle sono in ordine di scadenza (Classroom, ore 23:59 salvo dove indicato
 - **Contenuti del tema D** → utenti venditori/acquirenti, articoli con foto, categorie e taglie, offerte, ordini, pagamenti, spedizioni, recensioni, preferiti.
 - **App PWA con almeno 3 pagine** → 11 pagine, installabile, funziona offline: https://h3do.github.io/rewear/
 - **App pubblicata su GitHub con codice, diagramma E/R e README** → https://github.com/h3do/rewear (cartella `docs` con E/R, buildER, drawio e SQL).
-- **Video tutorial 3–5 minuti** → **da registrare tu** con il copione.
 - **Documento PDF** con spiegazione, E/R, entità e attributi, relazioni e cardinalità, schermate dell'app → `ReWear_Documento_finale.pdf`.
 
 ## Come modificare ogni file

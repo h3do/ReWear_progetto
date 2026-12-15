@@ -13,8 +13,8 @@ Scadenze su Classroom alle **23:59**, salvo dove indicato. **Consegni tu**: ness
 | ven 27/11, 23:59 | E/R versione 1 + log | `03_2026-11-27_ER_v1/ReWear_ER_v1.pdf` (+ `.png`, `.drawio`), `ReWear_ER_v1_spiegazione.pdf`; log da `08_log_settimanale/` |
 | ven 04/12, 23:59 | E/R definitivo + log · **mini-E/R in classe** | `04_2026-12-04_ER_definitivo_e_SQL/ReWear_ER_definitivo.pdf` (+ `.png`, `.drawio`), `ReWear_ER_definitivo_e_schema_logico.pdf`, `rewear.sql`; allenamento: `mini_ER_di_prova/MiniER_esercizio.pdf` (soluzione a parte: `MiniER_soluzione.pdf`, `.drawio`, `.png`) |
 | mer 09/12, 23:59 | Prima versione dell'app online su GitHub | cartella `05_2026-12-09_PWA/rewear/` (sorgenti + README + docs) · istruzioni: `05_2026-12-09_PWA/Istruzioni_pubblicazione_GitHub.pdf` |
-| **gio 10/12, ore 8:00** | **Prodotto finale**: link app, link GitHub, video, PDF | `06_2026-12-10_consegna_finale/ReWear_Documento_finale.pdf`, `ReWear_Copione_video.pdf` (registra tu), `Riepilogo_link_da_consegnare.md` |
-| gio 10 – ven 11/12 | Presentazione in classe (~5 min) e domande | `07_2026-12-10_11_presentazione/ReWear_Presentazione_orale.pdf` |
+| **gio 10/12, ore 8:00** | **Prodotto finale**: link app, link GitHub, video, PDF | `06_2026-12-10_consegna_finale/ReWear_Documento_finale.pdf`, `Riepilogo_link_da_consegnare.md` |
+| gio 10 – ven 11/12 | Presentazione in classe (~5 min) e domande | si fa in classe, niente da caricare |
 | ogni venerdì | Log settimanale | `08_log_settimanale/Modello_log_del_venerdi.md` |
 
 ## Cosa c'è nelle altre cartelle

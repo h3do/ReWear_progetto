@@ -298,56 +298,6 @@ ${S('pc_10_accedi', '<b>Iscriviti | Accedi</b> (accedi.html): si sceglie un uten
 <tr><td>Schema logico e SQL</td><td>ReWear_Modello_Logico.pdf, rewear.sql, test_vincoli.sql, risultato_test_sql.txt</td></tr></table>
 <p class="firma">Foto degli articoli: da Pexels (pexels.com), licenza gratuita che permette l'uso anche online; l'elenco completo con i link è in docs/CREDITI_FOTO.md. Anche l'immagine di apertura viene da Pexels. Il logo ReWear è stato realizzato per il progetto.</p>`, copertina));
 
-/* ===== 06 – copione video ===== */
-const passi = [
-  ['0:00–0:20', 'Home su PC', 'Ciao, questo è ReWear, il marketplace dell\'usato che ho progettato per il tema D. Si compra e si vende abbigliamento usato, e sotto c\'è un database che ho progettato con lo schema E/R.'],
-  ['0:20–0:45', 'Telefono: installazione', 'È una PWA: dal telefono apro il link e la installo come un\'app. Funziona anche senza internet dopo il primo caricamento.'],
-  ['0:45–1:20', 'Catalogo', 'Cerco «giacca», poi filtro per taglia M, prezzo massimo 40 euro e colore blu. I filtri attivi si vedono qui e si tolgono con la X. Ogni filtro corrisponde a un\'entità: CATEGORIA, TAGLIA, MARCA, COLORE.'],
-  ['1:20–1:50', 'Dettaglio articolo', 'Apro un articolo: ci sono le foto, che nel database sono un\'entità debole, il prezzo con la protezione acquisti e il venditore con la valutazione media, calcolata dalle recensioni con una query. Lo salvo nei preferiti con il cuore.'],
-  ['1:50–2:20', 'Vendi', 'Ora pubblico un annuncio: carico una foto, scelgo categoria, taglia, condizioni e colori e metto il prezzo. Ecco l\'annuncio pubblicato.'],
-  ['2:20–2:55', 'Offerta → accetta', 'Come marco_99 apro la giacca di jeans, che costa 25 euro, e offro 22 euro. Dal menu del profilo cambio utente e, come giulia, la accetto dalla chat: l\'articolo diventa riservato e l\'altra offerta in attesa viene rifiutata da sola.'],
-  ['2:55–3:30', 'Pagamento e ordine', 'Torno marco e compro con il punto di ritiro: pago 22 euro dell\'offerta, più 1,80 di protezione e 2,99 di spedizione, cioè 26,79 euro. Il pagamento è simulato. L\'ordine passa da pagato a spedito a consegnato, e alla fine lascio una recensione: solo adesso l\'ordine è completato.'],
-  ['3:30–4:30', 'Diagramma E/R (PDF)', 'Ecco il diagramma E/R: 16 entità. La generalizzazione di UTENTE in VENDITORE e ACQUIRENTE è totale e sovrapposta. FOTO_ARTICOLO è debole, con il doppio rettangolo: la identifico con l\'articolo più il numero della foto. Le N:M sono preferiti, colori, follower e partecipanti alle chat. Leggo una cardinalità: vicino a VENDITORE c\'è (1,1), cioè ogni articolo ha un solo venditore; vicino ad ARTICOLO c\'è (0,N), cioè un venditore ha da zero a N articoli.'],
-  ['4:30–4:50', 'rewear.sql e chiusura', 'Nello script SQL ci sono le tabelle, i dati e i trigger che bloccano gli errori, per esempio comprare un proprio articolo. I dati dell\'app sono gli stessi, un file JSON per ogni tabella. Grazie!'],
-];
-scrivi('06_copione_video', pagina('Copione del video tutorial', 'Consegna del 10/12 · durata 4–5 minuti · registra lo schermo (Win + Alt + R oppure OBS) e leggi il testo con la tua voce', `
-<div class="box v"><b>Prima di registrare:</b> apri l'app dal link pubblico, dal profilo premi «Azzera la demo», tieni aperto il PNG dell'E/R definitivo, alza lo zoom del browser al 110% e chiudi le notifiche. Parla con calma: ~130 parole al minuto.</div>
-<table><tr><th style="width:12%">Tempo</th><th style="width:20%">Cosa mostri</th><th>Cosa dici</th></tr>${passi.map(p => `<tr><td class="t">${p[0]}</td><td><b>${p[1]}</b></td><td>${p[2]}</td></tr>`).join('')}</table>
-<h2>Schermate di riferimento</h2><div class="tre">${['pc_02_catalogo', 'pc_03_articolo', 'pc_06_messaggi', 'pc_05_pagamento', 'pc_07_ordine', 'tel_01_home'].map(i => `<div class="shot"><img src="${SCH}/${i}.png"></div>`).join('')}</div>
-<div class="box">Esporta in MP4 (1080p). Caricalo su Google Drive o YouTube «non in elenco» e consegna il link.</div>`));
-
-/* ===== 07 – presentazione orale ===== */
-const domande = [
-  ['Perché OFFERTA è un\'entità e non una relazione?', 'Perché lo stesso acquirente può fare più offerte sullo stesso articolo, ognuna con il suo importo, la data e lo stato. Una relazione tra ACQUIRENTE e ARTICOLO ammetterebbe una sola coppia.'],
-  ['Perché FOTO_ARTICOLO è un\'entità debole?', 'Perché il numero della foto da solo non la identifica: «foto 2» di quale articolo? La chiave è IdArticolo più NumFoto, e se cancello l\'articolo cancello anche le foto.'],
-  ['Com\'è la generalizzazione?', 'Totale e sovrapposta: ogni utente è almeno venditore o acquirente, e può essere entrambi. Nel logico ho fatto una tabella per UTENTE e una per ogni figlia, con la stessa chiave.'],
-  ['Perché la valutazione media e il numero di vendite non sono attributi?', 'Perché si calcolano dai dati che ho già: media dei voti delle recensioni e conteggio degli ordini. Se li salvassi dovrei aggiornarli ogni volta e potrebbero diventare sbagliati (ridondanza).'],
-  ['Leggimi la cardinalità di INCLUDE.', 'Vicino a ORDINE c\'è (0,1): un articolo è incluso al massimo in un ordine, perché un pezzo usato si vende una volta sola. Vicino ad ARTICOLO c\'è (1,1): ogni ordine contiene un solo articolo. Quindi è 1:1. Nel logico ho messo IdArticolo in ORDINE, NOT NULL e UNIQUE, perché è il lato obbligatorio.'],
-  ['Perché in ORDINE c\'è PrezzoVendita se il prezzo è già in ARTICOLO?', 'Perché il prezzo pagato può essere diverso: se il venditore accetta un\'offerta si paga l\'offerta. E anche se il venditore cambia il prezzo dopo, l\'ordine deve ricordare quanto si è pagato davvero.'],
-  ['Come fai a impedire che uno compri un suo articolo?', 'Con un trigger BEFORE INSERT su ORDINE: se l\'acquirente è il venditore dell\'articolo blocca l\'inserimento con un errore. L\'ho provato con test_vincoli.sql.'],
-  ['Come garantisci che una chat abbia 2 persone e che scriva solo chi partecipa?', 'Un trigger su PARTECIPA blocca il terzo partecipante. Per il mittente ho una chiave esterna composta (IdConversazione, IdMittente) che punta a PARTECIPA: se non partecipa, l\'inserimento fallisce.'],
-  ['Hai usato buildER?', 'Sì, il file .erschema si importa. buildER però legge le cardinalità al contrario rispetto a come le scriviamo in classe, quindi ho anche una versione con le cardinalità girate: con quella buildER genera lo stesso schema logico che ho fatto io.'],
-  ['Come diventa una N:M nello schema logico?', 'Con una tabella ponte che ha come chiave le due chiavi esterne. Per esempio PREFERITO(IdAcquirente, IdArticolo, DataAggiunta).'],
-  ['Perché la recensione è collegata all\'ordine e non al venditore?', 'Così può recensire solo chi ha comprato davvero, e una sola volta per ordine. Il venditore lo ricavo dagli articoli dell\'ordine.'],
-  ['Come sono organizzati i dati nell\'app?', 'Un file JSON per ogni tabella dello schema logico, collegati con le chiavi esterne. Al primo avvio vanno nel localStorage, così le modifiche restano salvate.'],
-  ['Cosa rende l\'app una PWA?', 'Il manifest con nome e icone, che permette l\'installazione, e il service worker, che salva i file e la fa funzionare offline.'],
-  ['Cosa miglioreresti?', 'Un vero server con il database MySQL e un login, così i dati sarebbero condivisi tra tutti gli utenti invece che salvati nel singolo browser.'],
-];
-scrivi('07_presentazione', pagina('Presentazione orale', '10–11/12 · circa 5 minuti · discorso, ordine della demo e domande con risposte', `
-<h2>Discorso (circa 5 minuti)</h2>
-<table><tr><th style="width:12%">Tempo</th><th>Cosa dici</th></tr>
-<tr><td class="t">0:00</td><td>«Il mio progetto si chiama <b>ReWear</b>: un marketplace dove si compra e si vende abbigliamento usato. Ho scelto il tema D perché è un caso reale con molti dati collegati tra loro: utenti, articoli, offerte, ordini, spedizioni.»</td></tr>
-<tr><td class="t">0:30</td><td>«Il database ha <b>16 entità</b>. Al centro c'è ARTICOLO, collegato a CATEGORIA, TAGLIA, MARCA, COLORE e alle sue foto. Gli utenti sono una <b>generalizzazione</b>: UTENTE si specializza in VENDITORE e ACQUIRENTE, ed è totale e sovrapposta perché si può essere entrambi.»</td></tr>
-<tr><td class="t">1:15</td><td>«FOTO_ARTICOLO è l'<b>entità debole</b>: la identifico con l'articolo più il numero della foto. Ho <b>4 relazioni N:M</b>: preferiti, colori, follower e partecipanti a una chat.»</td></tr>
-<tr><td class="t">1:45</td><td>«Una scelta importante: OFFERTA è un'entità, perché lo stesso acquirente può fare più offerte. Invece la valutazione del venditore non è salvata: si calcola dalle recensioni, così non può diventare sbagliata.»</td></tr>
-<tr><td class="t">2:15</td><td><b>DEMO</b> (vedi sotto, circa 2 minuti e mezzo).</td></tr>
-<tr><td class="t">4:45</td><td>«Ogni pagina usa solo dati del mio E/R: i file della cartella data sono le tabelle del mio schema logico. Grazie, se volete vi mostro qualcosa nel dettaglio.»</td></tr></table>
-<h2>Ordine della demo</h2>
-<ol><li>Home → ricerca «giacca» → filtri taglia M e prezzo massimo.</li><li>Apro la giacca (25 €) → cuore (preferiti) → «Fai un'offerta» da 22 €.</li><li>Cambio utente in <b>giulia.m</b> → Messaggi → <b>Accetta</b>.</li><li>Torno <b>marco_99</b> → Compra → punto di ritiro → Paga (simulato): 22,00 + 1,80 + 2,99 = <b>26,79 €</b>.</li><li>Ordine: giulia «Segna come spedito», marco «Ho ricevuto il pacco» → recensione.</li><li>Profilo di giulia: la valutazione media è cambiata.</li><li>Se c'è tempo: mostro il telefono con l'app installata e il PNG dell'E/R.</li></ol>
-<div class="box v"><b>Prima di iniziare:</b> dal profilo premi «Azzera la demo»; tieni aperte in due schede l'app e l'immagine dell'E/R; se la rete della scuola non va, l'app funziona offline se l'hai aperta almeno una volta.</div>
-<h2 class="pag">Domande probabili e risposte semplici</h2>
-<table><tr><th style="width:36%">Domanda</th><th>Risposta</th></tr>${domande.map(d => `<tr><td><b>${d[0]}</b></td><td>${d[1]}</td></tr>`).join('')}</table>`));
-
 console.log('documenti generati in', OUT, fs.readdirSync(OUT).length);
 
 /* ===== Modello logico (revisione del 15/12) ===== */
