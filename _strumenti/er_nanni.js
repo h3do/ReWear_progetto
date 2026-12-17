@@ -266,7 +266,7 @@ if (!V1) {
   const h = acc - y + 20 + (V1 ? 0 : 56);
   svg.shapes.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" stroke="${K}" stroke-width="1.8"/>`);
   testoSvg(x + 24, y + 42, V1 ? 'ReWear – Schema E/R versione 1' : 'ReWear – Schema E/R definitivo', 26, { bold: 1 });
-  testoSvg(x + 24, y + 70, 'Hedijan Valishta · 5G Informatica · a.s. 2026/2027', 17, { italic: 1 });
+  testoSvg(x + 24, y + 70, 'Valishta Hedijan · 5G Informatica · a.s. 2026/2027 · prof. Buccino', 17, { italic: 1 });
   righe.forEach((r, i) => {
     const cy = ys[i], cx = x + 66;
     if (r[0] === 'ent') svg.shapes.push(`<rect x="${cx - 36}" y="${cy - 16}" width="72" height="32" fill="#fff" stroke="${K}" stroke-width="2"/>`);
@@ -283,7 +283,7 @@ if (!V1) {
     testoSvg(x + 24, ny, 'Attributi derivati (non memorizzati, calcolati con la vista', 17, { italic: 1 });
     testoSvg(x + 24, ny + 22, 'STATISTICHE_VENDITORE): NumeroVendite, ValutazioneMedia', 17, { italic: 1 });
   }
-  const html = `<b style="font-size:24px">${V1 ? 'ReWear – Schema E/R versione 1' : 'ReWear – Schema E/R definitivo'}</b><br><i>Hedijan Valishta · 5G Informatica · a.s. 2026/2027</i><br><br>` +
+  const html = `<b style="font-size:24px">${V1 ? 'ReWear – Schema E/R versione 1' : 'ReWear – Schema E/R definitivo'}</b><br><i>Valishta Hedijan · 5G Informatica · a.s. 2026/2027 · prof. Buccino</i><br><br>` +
     ['▭ Entità', '◇ Associazione', '○ Attributo', '● Identificatore (chiave primaria)', '○ Nome (0,1) = attributo opzionale', '▭▭ (doppio rettangolo) Entità debole', '◇◇ (doppio rombo) Associazione identificante', '▲ freccia verso il padre = Generalizzazione (t,s) totale e sovrapposta', '(min,max) vicino a un\'entità = quante istanze di quell\'entità sono legate a una istanza dell\'altra']
       .concat(V1 ? [] : ['<i>Attributi derivati (vista STATISTICHE_VENDITORE): NumeroVendite, ValutazioneMedia</i>']).join('<br>');
   X.push(`<mxCell id="LEG" value="${esc(html)}" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;spacing=16;fillColor=#FFFFFF;strokeColor=#000000;strokeWidth=1.5;fontSize=18;fontColor=#000000;fontFamily=Segoe UI;" vertex="1" parent="1"><mxGeometry x="${x}" y="${y}" width="${w}" height="${h}" as="geometry"/></mxCell>`);
